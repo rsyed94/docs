@@ -1,11 +1,11 @@
 ---
-title: "Record the CLIs your agents run"
-description: "Let Claude Code, Codex, and Cursor report the command-line tools they reach for, and refuse the ones your rules block."
+title: "The guard"
+description: "Passport's guard decides the commands Claude Code, Codex, and Cursor run against GitHub, Railway, Supabase, and more, before they run."
 ---
 
 Open in Passport: [Agents](https://passportmcp.com/#agents)
 
-Your agents do plenty of work that never goes through Passport: `gh pr create`, `git push`, `railway up`, `kubectl delete`. The Passport hook puts that work in the same record as everything else your agents do. With the guard on, Passport also applies your rules to the commands it recognizes.
+Most of what coding agents do to your apps happens in a terminal: `gh pr merge`, `git push`, `railway up`, `terraform apply`, `kubectl delete`. The guard reads each command on your computer before it runs and applies your Allow or Block rules to the ones that change something, so a command and a tool that do the same thing get the same answer. Every decision lands on the record with the person behind the agent.
 
 ## Turn it on
 
@@ -51,7 +51,7 @@ Each agent on each computer has one guard state, which `passport status` prints:
 | Not trusted | Codex hasn't trusted Passport's hook in `/hooks`, so Codex doesn't run it.               | Open Codex → `/hooks` and trust Passport's hooks.       |
 | Partly set up | The guard runs, but some of Passport's hooks are missing, so it can't see session starts, session ends, or prompts (an upgrade from an older CLI). | Any `passport` command adds them, or `passport hook install --agent <agent> --apply` |
 
-The Passport CLI reports these at most once a day: from a hook with time to spare, from `passport exec`, and from `passport status`. It sends flags only, never a command, a path, or a setting's value. For Codex it compares the hash Codex stored for Passport's hook in `~/.codex/config.toml` with the hook as written, the way Codex itself decides whether to run it. A report is your computer's own word, so treat it as visibility, not proof. A computer that keeps working but stops reporting for a week reads **Not reporting**.
+The Passport CLI reports these at most once a day: from a hook with time to spare and from `passport status`. It sends flags only, never a command, a path, or a setting's value. For Codex it compares the hash Codex stored for Passport's hook in `~/.codex/config.toml` with the hook as written, the way Codex itself decides whether to run it. A report is your computer's own word, so treat it as visibility, not proof. A computer that keeps working but stops reporting for a week reads **Not reporting**.
 
 When an agent's guard turns off after being on, goes out of date, or isn't trusted, its row on **Agents** says so. It clears itself once the fix is in.
 
@@ -59,7 +59,7 @@ When an agent's guard turns off after being on, goes out of date, or isn't trust
 
 Before each shell command, the guard reads it on your computer and asks Passport about it when your rules could apply. Passport answers with your workspace's Allow or Block rules (nothing is blocked until an admin adds a Block), the same rules your agents' tool calls through Passport follow, so a command and a tool that do the same thing get the same answer. It asks about:
 
-- a `gh`, `git push`, `railway` or `supabase` command that changes something on a platform your workspace connected in Passport, such as a push to a protected branch, a merge, a deploy or a migration;
+- a command that changes something in an app your workspace connected in Passport, such as a push to a protected branch, a merge, a deploy or a migration: `gh`, `git push`, `railway`, `supabase`, `terraform`, `kubectl`, `npm`, `wrangler` and `sentry-cli`;
 - a command that can't be undone on this computer, such as deleting your home folder, the disk or the project folder.
 
 A block refuses the command at once and names the rule:
@@ -78,21 +78,13 @@ The guard waits at most 1.5 seconds for an answer. Unanswered, the command runs 
 
 ## Stopped agents
 
-When an admin stops an agent in Passport's **Agents**, every command it sends to Passport, including every `passport exec`, is refused with "Stopped by Sam. Every call is refused until an admin resumes this agent in Passport." until it is resumed.
+When an admin stops an agent in Passport's **Agents**, every command it sends to Passport is refused with "Stopped by Sam. Every call is refused until an admin resumes this agent in Passport." until it is resumed.
 
-## Keys and passport exec
+## Keys
 
-Passport doesn't hold your keys. Your CLIs keep their own sign-ins, and Passport decides each command against your rules before it runs.
+Passport doesn't hold your keys. Your CLIs keep their own sign-ins, and the guard asks Passport about each command before it runs.
 
-```sh
-passport exec -- railway up -e staging
-```
-
-`passport exec` asks Passport first, then runs the CLI with your own sign-in and environment, and passes its output and exit code through. A block refuses at once with Passport's message (exit 5). If Passport can't decide in time on an app that enforces rules, nothing runs (also exit 5). If Passport can't be reached, nothing runs (exit 1). `passport exec -- git push` is decided ref by ref, the way the guard decides a push.
-
-`passport scan`, `passport status`, and `passport keys` list the CLI keys found on your computer, so you know where an agent could read one. They stay where they are.
-
-`passport keys move`, `add`, `rotate`, `keep`, and `signed-out` print one line saying they're off. `passport git-credential setup` changes nothing, and `passport git-credential setup --remove` undoes an earlier setup. `passport kube-credential` exits with a note to point kubectl at your own credentials. Shims an earlier version added still work; `passport keys shim --remove all` takes them out.
+`passport scan` and `passport status` list the CLI keys found on your computer, so you know where an agent could read one. They stay where they are.
 
 ## What it can't see
 

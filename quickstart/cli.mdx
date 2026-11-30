@@ -104,11 +104,11 @@ Works on Windows, Linux, and macOS. Needs Node.js 20 or newer.
 
   </Step>
   <Step title="Search, inspect, and run">
-    `search` returns namespaced tool names. Pass one directly to `describe` or `run`; no name translation is required.
+    `search` returns namespaced tool names. Search for an exact name to see that tool's full schema, or pass it to `run`; no name translation is required.
 
     ```sh
     passport search "issues"
-    passport describe github_search_issues
+    passport search github_search_issues
     passport run github_search_issues '{"query":"SSO"}'
     ```
 
@@ -123,28 +123,23 @@ Works on Windows, Linux, and macOS. Needs Node.js 20 or newer.
 | `passport status`                       | Start here. Your setup on one screen: you, your workspace, and this computer; each agent's guard and its fix; Autopilot; apps; the CLI keys on this computer. |
 | `passport wait <approval-id>`           | Wait for a person to decide an approval. While it is still waiting, prints the link and, on a terminal, a live countdown.                                  |
 | `passport changes [--history]`          | What needs you, what's working, waiting, and done today. `--history` lists every change by day.                                                     |
-| `passport exec -- <cli> [args…]`        | Run a vendor CLI after Passport decides, with your own sign-in.                                           |
 | `passport doctor`                       | When a command fails: check Node, how your sign-in is stored, the server, your sign-in, and that this CLI and the server match. Never shows a key.          |
-| `passport search [query]`               | Find tools you can run. With no words, lists every tool you can run, by app.                                                                               |
-| `passport describe <tool>`              | Print a tool's class (Read, Write, Delete, or Irreversible), description, and full parameters schema. JSON also exposes `name` and `inputSchema` aliases. |
+| `passport search [query]`               | Find tools you can run. With no words, lists every tool you can run, by app. An exact tool name prints its class (Read, Write, Delete, or Irreversible), description, and full parameters schema. |
 | `passport run <tool> [json-args]`       | Execute a governed tool call. Use `--args -` for stdin or repeat `--set` / `--set-json`.                                                                   |
-| `passport connect [app...]`             | Get or open a personal-account connection flow. Add `--wait <sec>` to wait for completion.                                                                 |
-| `passport resources [uri]`              | List resources or read one URI.                                                                                                                            |
-| `passport prompts [name]`               | List prompts or get one, with repeatable `--set key=value` arguments.                                                                                      |
+| `passport connect [app...]`             | Get or open a personal-account connection flow. Add `--wait <sec>` to wait for completion. With no app, lists your connections.                            |
 | `passport scan`                         | Find keys your agents can reach. Signed in, also report the MCP servers set up in your agents and how many keys each app has here (`--local` skips it). Managed-policy violations exit `5`. |
 | `passport completion <bash\|zsh\|fish>` | Generate shell completion locally without a profile or network request.                                                                                    |
 | `passport profiles` / `use <name>`      | List local profiles or select the active profile without network access.                                                                                   |
 | `passport login` / `logout`             | Create or revoke a named local profile.                                                                                                                    |
-| `passport ready --json`                 | `doctor`'s checks for scripts and CI: gate on the exit code.                                                                                               |
 | `passport help [verb]` / `version`      | Inspect the CLI without a profile or network connection.                                                                                                   |
 
-`passport help` groups commands by what you're doing: Get started, Daily, Keys and apps, Rules and asks, and Troubleshoot. `passport help --all` adds the ones for scripts and integrations, such as `session` and `access`; every command runs either way.
+`passport help` groups commands by what you're doing: Get started, Daily, Keys and apps, Rules and asks, and Troubleshoot. `passport help --all` adds the ones for scripts and integrations; every command runs either way.
 
 Every command accepts `--profile`, `--json`, `--timeout`, `--quiet`, and `--caller`.
 
 On a terminal, output wraps to your window (at least 40 columns) and a line that updates in place, like a countdown, always fits on one row. Piped output never wraps and has no color, so scripts read the same lines at any width. `NO_COLOR` turns color off, and `--json` output only ever gains fields.
 
-`passport scan`, signed in, also tells your workspace which MCP servers your agents use. It is headless and cross-platform, which suits an onboarding script or a scheduled MDM job, and it reports limited configuration metadata only, never paths, commands or arguments, environment values, headers, credentials, endpoint paths or query strings, prompts, files, tool payloads, or traffic. `--check` (CI and pre-commit) never reports. `passport discover`, its old name, still works for one release. See [the scan](/member/scan).
+`passport scan`, signed in, also tells your workspace which MCP servers your agents use. It is headless and cross-platform, which suits an onboarding script or a scheduled MDM job, and it reports limited configuration metadata only, never paths, commands or arguments, environment values, headers, credentials, endpoint paths or query strings, prompts, files, tool payloads, or traffic. `--check` (CI and pre-commit) never reports. See [the scan](/member/scan).
 
 ## Diagnose and complete
 
@@ -159,11 +154,11 @@ passport doctor --json
 
 `passport version --json` is also offline. It returns `version`, `profileCount`,
 `profileSelected`, `selectionSource`, `next`, and optional `endpoint`/`profile`
-fields. `passport ready --json` runs the local, authentication, server, and
+fields. `passport doctor --json` runs the local, authentication, server, and
 exact CLI-protocol preflight and returns `ready`, `ok`, auth/profile context,
-`server`, and `checks`; gate on its `ready` value and exit code rather than
-parsing human output. Not signed in, `doctor` and `ready` exit 2. On a computer
-with nothing set up yet, `status`, `doctor`, and `ready` point at `passport init`
+`server`, and `checks`; in scripts and CI, gate on its `ready` value and exit
+code rather than parsing human output. Not signed in, `doctor` exits 2. On a
+computer with nothing set up yet, `status` and `doctor` point at `passport init`
 instead of `passport login`: it signs you in and turns on the guard.
 
 Install generated completion in the standard location for your shell:
@@ -212,7 +207,7 @@ With `--json`, stdout contains exactly one JSON value. Hints and warnings go to 
 
 `passport run --wait <sec>` retries only a definite `approval_pending` response. It never retries a timeout or network failure because the execution outcome could be ambiguous. When a failure names an approval, human output also prints `Open in Passport: <url>` so a person can decide it.
 
-For `passport describe <tool> --json`, `tool` and `parameters` remain the
+For `passport search <tool> --json` with an exact tool name, `tool` and `parameters` remain the
 Passport-native fields. The response also includes the conventional aliases
 `name` (same value as `tool`) and `inputSchema` (same value as `parameters`);
 agents can use either vocabulary without translating tool definitions.
@@ -258,7 +253,7 @@ passport status --json
 passport search "failed builds" --json
 passport run github_list_pull_requests '{"owner":"acme","repo":"web"}' --json
 passport version --json
-passport ready --json
+passport doctor --json
 ```
 
 Agent tokens can inspect status and call allowed tools, but cannot mint a person's sign-in link. Use `passport connect` from an interactive member profile when an app needs personal OAuth.
