@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Passport",
-  "description": "Give agents production. Keep your keys. Passport sits between your apps and your agents: your rules decide what runs, and every action is on the record.",
+  "description": "Every coding agent, under your rules. Passport's guard decides what Claude Code, Codex, and Cursor do to GitHub, Railway, Supabase, and the rest of your stack, before it runs.",
   "colors": {
     "primary": "#C93A6B",
     "light": "#FF8A5C",

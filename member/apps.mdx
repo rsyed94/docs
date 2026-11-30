@@ -5,7 +5,7 @@ description: "Add and connect apps, see who can use each one, place its resource
 
 Open in Passport: [Apps](https://passportmcp.com/#apps)
 
-**Apps** is what your agents can reach through Passport: GitHub, Railway, and Supabase. Passport holds each app's credential and calls the app for your agents, so they never get the password, token, or key.
+**Apps** is everything your agents act on under your rules: GitHub, Railway, Supabase, Terraform, Kubernetes, npm, Cloudflare, and Sentry, plus other apps such as Linear and Notion. For each one, Passport decides what agents do before it runs, whether they use the app's tools or its CLI.
 
 An app is also its vendor's CLI. Railway's tools and the `railway` commands agents run belong to the Railway app.
 
@@ -51,7 +51,7 @@ A resource shows up here the first time an agent works in it, not when you conne
 
 ### Keys on computers
 
-For an app with a CLI, the computers where `passport scan` or `passport status` found a key for it. Passport doesn't hold keys: agents run the CLI with each person's own sign-in, and Passport decides each command first. See [Keys and passport exec](/member/cli-hook#keys-and-passport-exec).
+For an app with a CLI, the computers where `passport scan` or `passport status` found a key for it. Passport doesn't hold keys: agents run the CLI with each person's own sign-in, and Passport decides each command first. See [Keys](/member/cli-hook#keys).
 
 ### Project scripts
 

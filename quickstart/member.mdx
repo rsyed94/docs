@@ -1,21 +1,21 @@
 ---
 title: "Get connected"
-description: "Connect a work app, add your agent, and see it work through Passport."
+description: "Connect GitHub or another app, add your coding agent, and turn on the guard."
 ---
 
 Open in Passport: [Apps](https://passportmcp.com/#apps)
 
-This is the shortest path from sign-in to a working agent. It works on Windows, Linux, and macOS.
+This is the shortest path from sign-in to a coding agent working under your team's rules, with the guard on. It works on Windows, Linux, and macOS.
 
 ## 1. Sign in
 
 Open your invite, or sign in at [passportmcp.com](https://passportmcp.com). If your company uses single sign-on, Passport sends you to your company's sign-in page.
 
-## 2. Connect a work app
+## 2. Connect an app
 
 Open [Apps](https://passportmcp.com/#apps).
 
-- Choose **Connect** on an app you already have, or **Add app** to search for one. Each result shows **Add**, or **Ask an admin to add** when your workspace reviews new apps.
+- Choose **Connect** on an app you already have, such as GitHub, Railway, or Supabase, or **Add app** to search for one. Each result shows **Add**, or **Ask an admin to add** when your workspace reviews new apps.
 - Finish the provider's sign-in in the window that opens.
 - If your company doesn't have the app in Passport yet, it shows **Not set up yet** instead of pretending it's ready.
 
@@ -25,7 +25,7 @@ Your provider credentials stay in Passport. They're never copied into Claude, Cu
 
 Open [Agents](https://passportmcp.com/#agents) and choose **Add agent**:
 
-- **Coding agents on a computer**, such as Claude Code, Cursor, and Codex: run `npx passport-bridge@latest init` in a terminal on that computer. It finds the agents there and connects each one.
+- **Coding agents on a computer**, such as Claude Code, Cursor, and Codex: run `npx passport-bridge@latest init` in a terminal on that computer. It finds the agents there, connects each one, and turns on the guard, so the commands they run follow your team's rules.
 - **Claude.ai** or **ChatGPT**: follow the steps Passport shows and paste the URL it gives you.
 - **A script or job**, including a cloud agent: Passport creates a token for it. See [Agents](/member/agents#add-an-agent).
 
