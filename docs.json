@@ -16,26 +16,18 @@
     "groups": [
       {
         "group": "Start here",
-        "pages": [
-          "index",
-          "quickstart/developer",
-          "quickstart/member",
-          "quickstart/admin",
-          "quickstart/cli"
-        ]
+        "pages": ["index", "quickstart/developer", "quickstart/member", "quickstart/admin", "quickstart/cli"]
       },
       {
         "group": "In Passport",
-        "pages": [
-          "member/agents",
-          "member/apps"
-        ]
+        "pages": ["member/agents", "member/apps"]
       },
       {
         "group": "How it works",
         "pages": [
           "concepts/model",
           "member/cli-hook",
+          "member/github-actions",
           "member/scan",
           "member/updates",
           "concepts/status-words",
@@ -47,31 +39,22 @@
         "pages": [
           "admin/people-and-teams",
           "admin/settings",
+          "admin/records",
           "admin/managed-api-integrations",
           "billing"
         ]
       },
       {
         "group": "Enterprise security",
-        "pages": [
-          "enterprise/sso-oidc",
-          "enterprise/scim",
-          "enterprise/siem-export"
-        ]
+        "pages": ["enterprise/sso-oidc", "enterprise/scim", "enterprise/siem-export"]
       },
       {
         "group": "Self-hosting",
-        "pages": [
-          "self-host",
-          "security/network"
-        ]
+        "pages": ["self-host", "security/network"]
       },
       {
         "group": "Technical reference",
-        "pages": [
-          "concepts/discovery",
-          "benchmarks/context-efficiency"
-        ]
+        "pages": ["concepts/discovery", "benchmarks/context-efficiency"]
       }
     ]
   },

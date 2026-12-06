@@ -1,6 +1,6 @@
 ---
 title: "The guard"
-description: "Passport's guard decides the commands Claude Code, Codex, and Cursor run against GitHub, Railway, Supabase, and more, before they run."
+description: "Passport's guard decides the commands Claude Code, Codex, and Cursor run against GitHub, Railway, Supabase, and more, before they run. GitHub Copilot CLI, Devin Desktop, Gemini CLI, and Antigravity are in preview."
 ---
 
 Open in Passport: [Agents](https://passportmcp.com/#agents)
@@ -13,13 +13,23 @@ Most of what coding agents do to your apps happens in a terminal: `gh pr merge`,
 passport hook install --agent claude-code --guard --apply
 ```
 
-Use `--agent codex` or `--agent cursor` for those agents (`--client` still works). Leave out `--guard` to only record commands. Without `--apply` you see exactly what would change and nothing is written.
+Use `--agent codex` or `cursor` for those agents (`--client` still works). `passport init` turns the guard on in each of the three it finds on the computer. Leave out `--guard` to only record commands. Without `--apply` you see exactly what would change and nothing is written.
 
-| Agent       | File                      | Before a command (guard) | After a command (audit)             | Session events                                   |
-| ----------- | ------------------------- | ------------------------ | ----------------------------------- | ------------------------------------------------ |
-| Claude Code | `~/.claude/settings.json` | `PreToolUse`             | `PostToolUse`, `PostToolUseFailure` | `SessionStart`, `SessionEnd`, `UserPromptSubmit` |
-| Codex       | `~/.codex/hooks.json`     | `PreToolUse`             | `PostToolUse`                       | `SessionStart`                                   |
-| Cursor      | `~/.cursor/hooks.json`    | `beforeShellExecution`   | `afterShellExecution`               |                                                  |
+| Agent          | File                             | Before a command (guard) | After a command (audit)             | Session events                                   |
+| -------------- | -------------------------------- | ------------------------ | ----------------------------------- | ------------------------------------------------ |
+| Claude Code    | `~/.claude/settings.json`        | `PreToolUse`             | `PostToolUse`, `PostToolUseFailure` | `SessionStart`, `SessionEnd`                     |
+| Codex          | `~/.codex/hooks.json`            | `PreToolUse`             | `PostToolUse`                       | `SessionStart`                                   |
+| Cursor         | `~/.cursor/hooks.json`           | `beforeShellExecution`   | `afterShellExecution`               |                                                  |
+| GitHub Copilot CLI | `~/.copilot/hooks/passport.json` | `preToolUse`             | `postToolUse`                       |                                                  |
+| Devin Desktop  | `~/.config/devin/config.json`    | `PreToolUse` (`exec`)    | `PostToolUse` (`exec`)              |                                                  |
+| Gemini CLI     | `~/.gemini/settings.json`        | `BeforeTool`             | `AfterTool`                         |                                                  |
+| Antigravity    | `~/.gemini/config/hooks.json`    | `PreToolUse`             | `PostToolUse`                       |                                                  |
+
+### Preview agents
+
+GitHub Copilot CLI (`--agent copilot`), Devin Desktop (`--agent windsurf`), Gemini CLI (`--agent gemini`), and Antigravity (`--agent antigravity`) are in preview: their support is built from each vendor's documentation and hasn't been verified by a real run. `passport init` leaves them alone; turn one on with its own `passport hook install --agent <agent> --guard --apply`. A preview agent's guard never refuses a command only because Passport couldn't answer or couldn't read the agent's request, and `passport hook status` shows it as `Preview`, not `On`. Devin Desktop is Windsurf's new name (on Windows its file is `%APPDATA%\devin\config.json`); its file also covers the Devin CLI on that computer, not Devin's cloud sessions. Gemini CLI only runs hooks when its hooks setting is on. Google replaced Gemini CLI with Antigravity CLI on June 18, 2026 for unpaid-tier and Google One users, whose sign-in it now refuses; paid API-key and enterprise users keep access for now.
+
+If the guard can't start on this computer (its files were removed), Claude Code (2.1.295 and later) and Cursor refuse shell commands until you run `passport init`. The other agents run them. GitHub Copilot CLI also refuses a command when its hook can't start, so run `passport hook uninstall --agent copilot --apply` before removing Passport.
 
 Passport adds only its own entries and leaves your other hooks alone. Codex asks you to trust new hooks: open Codex → `/hooks` and trust Passport's hooks.
 
@@ -46,10 +56,13 @@ Each agent on each computer has one guard state, which `passport status` prints:
 | ----------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | On          | The guard reads every shell command before it runs.                                      |                                                         |
 | Locked      | Managed settings your company set keep the guard on.                                     |                                                         |
-| Off         | The agent is installed but the guard isn't registered, or it was turned off.             | `passport hook install --agent <agent> --guard --apply` |
+| Off         | The agent is installed but the guard isn't registered, or it was turned off. For Claude Code, also when your own settings (`~/.claude/settings.json`) set `PASSPORT_HOOK_DISABLED=1` or `disableAllHooks`: status says so, on this computer only. | `passport hook install --agent <agent> --guard --apply`; for the settings case, remove the setting |
 | Outdated    | The Passport CLI on that computer is too old to read commands the way your rules expect. | `npx passport-bridge@latest init`                       |
 | Not trusted | Codex hasn't trusted Passport's hook in `/hooks`, so Codex doesn't run it.               | Open Codex → `/hooks` and trust Passport's hooks.       |
-| Partly set up | The guard runs, but some of Passport's hooks are missing, so it can't see session starts, session ends, or prompts (an upgrade from an older CLI). | Any `passport` command adds them, or `passport hook install --agent <agent> --apply` |
+| Partly set up | The guard runs, but some of Passport's hooks are missing, so it can't see session starts or session ends (an upgrade from an older CLI). | Any `passport` command adds them, or `passport hook install --agent <agent> --apply` |
+| Can't check | What the hook runs depends on the agent's PATH: a bare `passport`, a Node found only on PATH, or the Passport plugin with only a `passport` on PATH. An agent opened from the Dock may not have that PATH. This computer only. | `passport init` |
+| Paused | Claude Code's settings in the repository you ran it in set `PASSPORT_HOOK_DISABLED=1` or `disableAllHooks`, or the shell you ran status in sets `PASSPORT_HOOK_DISABLED=1`, so commands aren't checked or recorded. Status names the file or the shell. Ignored when your company locked the guard. This computer only. | Remove the setting from the file status names, or unset the variable in that shell |
+| Can't start | The program Passport's hook runs is gone (an uninstalled global copy, a deleted Passport folder). Codex then runs every command unchecked; Claude Code 2.1.295+ and Cursor refuse every shell command. Through the Passport plugin, every agent runs them unchecked until the plugin installs Passport at its next session start, which needs Node.js 20 or newer. This computer only: it isn't reported. | `passport init` (in Codex, then trust the hooks in `/hooks`); with Passport's folder gone, `npx passport-bridge@latest init`; through the plugin with no Node.js 20+, install Node.js and start a new session |
 
 The Passport CLI reports these at most once a day: from a hook with time to spare and from `passport status`. It sends flags only, never a command, a path, or a setting's value. For Codex it compares the hash Codex stored for Passport's hook in `~/.codex/config.toml` with the hook as written, the way Codex itself decides whether to run it. A report is your computer's own word, so treat it as visibility, not proof. A computer that keeps working but stops reporting for a week reads **Not reporting**.
 
@@ -65,16 +78,23 @@ Before each shell command, the guard reads it on your computer and asks Passport
 A block refuses the command at once and names the rule:
 
 ```
-Blocked by your company's Passport policy: Delete the repository on acme/web (rule: Block every Delete action in the workspace). This action isn't allowed. Don't retry or work around it; tell the user what you were trying to do. They can see why at https://passport.example/b/cpe_123
+Blocked by your company's Passport policy: Delete the repository on acme/web (rule: Block any delete everywhere). This action isn't allowed. Archive the repository instead. Don't retry or work around it; tell the user what you were trying to do. They can see why at https://passport.example/b/cpe_123
 ```
 
-Nothing waits for a person, and your agent doesn't retry. It tells you what it was trying to do. In Passport, an admin chooses **Keep blocked** or **Always allow**, which adds an Allow rule for that action on that resource. A platform in observe mode records what a rule would block and lets the command run.
+When Passport blocks, the agent is told why and, when there is one, what to do instead. Nothing waits for a person, and your agent doesn't retry. It tells you what it was trying to do. In Passport, an admin chooses **Keep blocked** or **Always allow**, which adds an Allow rule for that action on that resource. A Block rule set to **Watching** lets the command run and records that it would have blocked it.
 
-Any other command gets no answer from Passport and runs through your agent's usual permissions, as does one the guard can't read with confidence (scripts, aliases, a path in a variable).
+Any other command gets no answer from Passport and runs through your agent's usual permissions, as does one the guard can't read with confidence (aliases, shell functions, a path held in a variable).
+
+Before a command runs, the guard reads the project's package scripts (npm, pnpm, yarn, bun) and make targets it runs, up to three deep, and decides each command inside that calls an app Passport governs as if the agent had typed it, sending each one the same way, with the script's runner and name (npm run deploy). The Cloudflare, Supabase, Sentry and Terraform guards also read the shell and other script files a command runs, up to 64 KB each and two deep. The rest of a script stays on this computer. The guard can't read aliases, shell functions, or a path held in a variable it doesn't know.
 
 ## When Passport can't be reached
 
-The guard waits at most 1.5 seconds for an answer. Unanswered, the command runs as it would without Passport, and Passport is told afterward that it ran. A command that can't be undone on this computer is the exception: unless Passport allowed it, it doesn't run while Passport can't be reached or this computer isn't signed in.
+Your agent keeps going. The guard waits at most 1.5 seconds for an answer.
+
+- **Blocked:** commands that can't be undone on this computer, until Passport answers.
+- **Runs:** everything else. Commands on a connected app are queued on this computer for Passport.
+
+The same goes when this computer's sign-in expired: run `passport init` to sign in again. On a computer your company locked, commands on connected apps may be blocked when Passport can't be reached or you're signed out. Preview agents run every command. `passport status` shows what applies on your computer.
 
 ## Stopped agents
 
@@ -92,22 +112,26 @@ The guard is a guardrail, not a security boundary. Aliases, shell functions defi
 
 ## What it records
 
+Passport never receives your prompts or what your agent says. The audit hook records what each command did and where, such as its app, action, risk, result and exit code, how long it took, folder name, repository and branch, the names of what it created or removed, how many times in a row it failed, and the agent, its session and model. It sends no copy of the command. From the output it sends only up to 3 links to pages on the app, whether the command succeeded and its exit code, and which CLI's sign-in expired. Never the rest of the output or your folder's path.
+
 After each shell command, the hook sends Passport only:
 
 - the tool that ran, such as `gh` or `terraform`
 - a coarse verb, such as `pr create` or `apply`
 - what kind of command it was: read, write, destructive, api, sql, http, or unknown. Passport shows it as one class: Read, Write, Delete, or Irreversible
-- whether the command succeeded, how long it took, and the name of the folder you were in
+- whether the command succeeded and its exit code, how long it took, and the name of the folder you were in
+- how the folder's project was found: from the repository, from a project link such as `fly.toml` or `.vercel/project.json`, or from the folder's name
 - the repository's name and branch for the folder you were in, and after a `git push` that worked, the branch it pushed (not the default branch) and its repository's name, so a task is titled by the work it pushed even from another worktree. Never a remote or a URL
 - your agent's session identifier, so a run hangs together, and when the session starts and ends, with the model's name and whether someone is at the keyboard when the agent says so
+- your agent's id for the command, so the record from before it ran and the one from after it join up
+- your agent's permission mode when the command ran (Claude Code and Codex), and in Claude Code the id of the subagent it ran in
 - when the guard stepped in: the command was blocked
+- when the guard was paused with `PASSPORT_HOOK_DISABLED=1`: that it was, once per session, with the agent and session only. On a computer your company locked, where the variable changes nothing, that someone tried, the same way
 - when a vendor CLI failed because its sign-in on your computer expired, which CLI (`railway`). The hook reads the last 4 KB of what the command printed on your computer to tell, and never sends it
 - what a command created or removed that keeps running, such as a Supabase branch or an RDS instance: the CLI, the kind, the name the command gave it, and for AWS the instance size.
 - when the same command failed 3 or more times in a row in one session, how many times, and its program's name (`npm`)
 - up to three links to what the command made or touched, such as the pull request `gh pr create` printed or the Railway deployment `railway up` started. The hook reads the start and end of what the command printed (at most 16 KB) on your computer, and sends only URLs that match Passport's list of vendor pages, rebuilt from their parts, never one with a token or a signature
-- only if an admin turns on **Show what agents say they're doing** (off by default), and only from Claude Code: the agent's own one-line description of the command, such as "Run the bridge tests"
-
-The description is redacted on your computer before it's queued. It becomes one line of at most 80 characters, a path becomes its last name (`cliHook.ts`), and a link becomes its host. If it contains anything the approval summary would hide, such as a key, a token, or a long opaque value, or an email address, nothing is sent at all. Other agents don't give a description, so they send none. Passport keeps it with the action for 90 days and shows it as the action's label. Turning the setting off stops Passport keeping new ones right away and hides the ones it kept.
+- after a command on a connected app ran, the ids the app gave what it made, such as a push's commit SHA, with the id of the request the guard sent before it ran
 
 Each finding becomes one activity row under its app, such as **GitHub CLI** or **Git**, with everyday commands under **Shell**. The action reads like "railway redeploy". A blocked command shows as blocked.
 
@@ -122,13 +146,15 @@ The hook also tells the agent, in its own words, so it can fix things without yo
 
 The hook never sends, and Passport never stores:
 
-- the command line or any of its arguments (a description, when it's on, is the agent's words about the command, never the command)
-- the command's output
+- a command as typed: the audit hook sends no copy, and the guard only the copy with its values hidden described below
+- the rest of the command's output: only the links above
 - your full folder path, only the last folder name
 - anything from your environment, including tokens
 - anything from an agent's transcript
 
-The guard classifies a command on your computer. What it sends Passport to decide is the platform, the target (a repository, a Railway service, a Supabase project) and the action, never the command line.
+The guard classifies a command on your computer. What it sends Passport to decide is the app, the target (a repository, a Railway service, a Supabase project) and its SHA-256 digest, the action, the command with its values hidden, for a push the commit SHA it will push, your agent's session id, and a request id.
+
+To decide a command on an app Passport governs, the guard sends Passport a copy of it with its values hidden: the program, its command words and flag names, and the plain words in it, such as a repository, branch, service, environment, tag, or a secret's name. A flag's value, a value set by name (gh secret set NAME VALUE), and anything that looks like a secret or an email address become '…', except the value of a flag that names something, such as --repo, --branch or --tag. A URL is sent without its query or sign-in, and a path from the root (/), your home folder (~), a drive (C:/) or file:// keeps only its last name, even as a kept flag value (gh api's endpoint excepted); a relative path is sent as typed. After --, flags are read as flags too, so their values are hidden. Any other plain word is sent as typed, even a short secret typed as one. For any other command the guard sends no copy of the command.
 
 ## Turn it off
 
@@ -137,4 +163,4 @@ passport hook uninstall --agent claude-code --guard --apply   # guard only
 passport hook uninstall --agent claude-code --apply           # guard and audit
 ```
 
-This removes only Passport's entries. To pause both for one session instead, set `PASSPORT_HOOK_DISABLED=1`.
+This removes only Passport's entries. To pause both for one session instead, set `PASSPORT_HOOK_DISABLED=1`. `passport status` then says what paused it, and Passport records that the guard was paused in that session. On a computer your company locked, it changes nothing, and Passport records that it was set.

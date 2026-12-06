@@ -1,0 +1,76 @@
+---
+title: "Agents in GitHub Actions"
+description: "Run Claude Code in a GitHub Actions job under your Allow and Block rules, recorded as the person who started the run."
+---
+
+Open in Passport: [Settings](https://passportmcp.com/#settings)
+
+An agent in a GitHub Actions job runs `terraform`, `gh` and `railway` with the job's credentials, and nobody is watching the screen. Add one step before the agent and Passport's guard decides each of its commands with your workspace's rules. Every decision is recorded as the person who started the run.
+
+## Before you start
+
+- Passport's GitHub app is installed on the repository.
+- The person who starts the run has their GitHub login linked to them in Passport. Signing in to Passport with GitHub links it.
+- An enrollment key for GitHub Actions. An admin creates it in **Settings › Enrollment keys**: **Create enrollment key**, For **GitHub Actions**, and the repositories it works in, such as `northwind/*` or `northwind/payments-api`. Passport shows the key once. Save it as a repository or organization secret named `PASSPORT_ENROLLMENT_KEY`.
+
+## Add the step
+
+```yaml
+permissions:
+  id-token: write # lets the job prove which repository and run it is
+  contents: read
+steps:
+  # First, before any step checks out code
+  - run: npx --yes passport-bridge@latest init --org "$PASSPORT_ENROLLMENT_KEY" --yes
+    env: # on this step only, never in the job's env
+      PASSPORT_ENROLLMENT_KEY: ${{ secrets.PASSPORT_ENROLLMENT_KEY }}
+  - uses: actions/checkout@v4
+  - uses: anthropics/claude-code-action@v1
+  # Last: ends the run's credential when the job is done
+  - if: always()
+    run: npx --yes passport-bridge@latest logout
+```
+
+The step asks GitHub for the job's signed token, which proves the repository and run to Passport. It installs the guard for Claude Code and prints who the run is recorded as:
+
+```
+Passport is recording this run as priya-s (northwind/payments-api, run 8812).
+Claude Code   Guard on
+```
+
+Job logs of public repositories are public, so the line names the GitHub login, never a person's name. The key is masked in the log.
+
+On a GitHub-hosted Linux or macOS runner the guard goes in Claude Code's managed settings, so a repository's own Claude Code settings can't turn it off. A self-hosted runner keeps its settings between jobs, and Windows runners aren't supported for this yet, so there the guard stays in the runner's own settings and the line says so:
+
+```
+Claude Code   Guard on · the repository's settings can turn it off
+```
+
+## What the guard does in a job
+
+The same as on a computer. A Block rule refuses a command before it runs and names the rule; everything else runs. Each decision appears in Activity under the person who started the run. The job's credential only asks Passport about commands: it can't use your apps, call tools or read anything about your workspace.
+
+`PASSPORT_HOOK_DISABLED` doesn't pause the guard in a job. If the run's credential is removed during the job, or Passport doesn't answer in time, the guard refuses every command it would ask about: a recorded run never goes on unrecorded.
+
+## Runs that aren't recorded
+
+These runs aren't recorded yet. The step says why in the job log, and the job goes on without the guard:
+
+- runs started by a bot or a schedule;
+- runs on a pull request's code, and runs started by `pull_request_target`, `workflow_run` or a comment;
+- re-runs, because GitHub's token keeps the first run's person;
+- runs by a GitHub login that isn't linked to anyone, or that now belongs to another GitHub account.
+
+To stop the job instead, add `--strict` to the step:
+
+```
+GitHub user drive-by-dev isn't linked to anyone in Passport, so this run isn't recorded.
+Stopping before the agent starts.
+```
+
+## Limits
+
+- The guard sees only jobs that run the step.
+- On a self-hosted or Windows runner, a repository that commits `"disableAllHooks": true` in `.claude/settings.json` turns the guard off.
+- The guard is a guardrail, not a security boundary: an agent with `sudo` on the runner can remove it.
+- The run's credential works for up to 6 hours, or until the `logout` step ends it.

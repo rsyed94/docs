@@ -1,29 +1,26 @@
 ---
 title: "Keep agents up to date"
-description: "Update the Passport CLI on your computers with one click, or by hand with one command."
+description: "See which computers run an older Passport CLI on Agents, and update with one command."
 ---
 
 Open in Passport: [Agents](https://passportmcp.com/#agents)
 
-Passport CLI and the local bridge are Passport's own software on your computer. Your agents' hooks run them, so an old version can miss new rules and fixes. **Agents** says when one is behind, and one click updates it.
+Passport CLI and the local bridge are Passport's own software on your computer. Your agents' hooks run them, so an old version can miss new rules and fixes. **Agents** says when one is behind, and one command updates it.
 
 Agents that sign in with a browser (Claude.ai, ChatGPT, Cursor's own sign-in) update from their own vendor, so Passport never flags them.
 
-## Update from Agents
+## See what's behind
 
-An agent row that runs an older Passport says **Update available**. Its one control is **Update**:
+On **Agents**, an agent whose Passport CLI is behind says **Guard outdated**: its guard runs, but its CLI is older than the newest one. The row shows the command to copy, `passport init`. Run it on that computer, or update as below.
 
-1. Click **Update**. The row says **Updates on next run**.
-2. The next time the Passport CLI runs on that computer (a command you type, or an agent's hook), it installs the new version in the background. Nothing you run waits for it.
-3. The row says **Up to date**. A local bridge picks up the new version when its agent restarts, so until then its row says **Restart Codex to finish updating** (with your agent's name).
-
-If the update can't finish, the row says **Update didn't finish**, with a short reason and the command to run on that computer. Your current version keeps running in every case.
-
-Computers on a Passport CLI from before one-click updates show the command instead. Run it once; later updates are one click:
+## Update from the terminal
 
 ```sh
-npm install --global passport-bridge@<version>
+passport update          # install the newest version Passport has verified
+passport update check    # what runs here, and whether a newer version is ready
 ```
+
+A local bridge picks up the new version when its agent restarts.
 
 ## What an update does
 
@@ -33,15 +30,6 @@ npm install --global passport-bridge@<version>
 - A command already running keeps running on the version it started with.
 - Passport learns only the old and new version numbers and, if it failed, a reason such as "npm could not be reached." npm's output never leaves your computer.
 
-## Update from the terminal
-
-```sh
-passport update          # install the version Passport names
-passport update check    # what runs here, and whether a newer version is ready
-```
-
-`passport update` works even when automatic updates are off.
-
 ## Turn automatic updates off
 
 ```sh
@@ -49,8 +37,4 @@ passport update off      # this computer only
 passport update on
 ```
 
-With updates off, **Update** on that computer's rows shows "Automatic updates are off on this computer." and the command to run. Setting `PASSPORT_AUTO_UPDATE=off` (for example on a managed computer or in CI) also stops the background checks. Passport never checks for updates in CI or from an agent token.
-
-## Update everyone (owners)
-
-On Pro and Enterprise, owners switch [Agents](https://passportmcp.com/#agents?scope=everyone) to **Everyone** to see which agents are behind: their rows say **Update available**. Each person updates their own from **Agents**, or with `npx passport-bridge@latest init` on that computer.
+With updates off, the CLI never installs an update in the background. `passport update` works either way. Setting `PASSPORT_AUTO_UPDATE=off` (for example on a managed computer or in CI) also stops the background checks. Passport never checks for updates in CI or from an agent token.
