@@ -40,20 +40,22 @@ For admins:
 - **Workspace name**.
 - **Joining**: **Copy sign-in link**, and a link to People. On Enterprise, **Who can join**: invite-only, or anyone who verifies an email on your company domains. See [Who can join](/admin/people-and-teams#who-can-join).
 - **Single sign-on and directory** (Enterprise): [single sign-on (OIDC)](/enterprise/sso-oidc) and [SCIM provisioning](/enterprise/scim).
-- **Record and backup**:
-  - **Show what agents say they're doing** (off by default): Claude Code's one-line description of each command becomes its label in the record. The description is shortened on the computer, and one containing anything that looks like a key, token, or email address is never sent. Passport keeps it for 90 days. Turning it off stops new ones and hides the ones it kept.
+- **Records and backup**:
   - **Token usage per task** (on by default): Claude Code tasks show their tokens and API-equivalent cost. Only numbers leave the computer. See [token usage](/member/cli-hook#what-it-records).
   - **Stream to OpenTelemetry** and **Stream to your SIEM** (Enterprise). See [SIEM and OTLP export](/enterprise/siem-export).
   - **Workspace backup**: the whole workspace as one JSON file. It holds encrypted credentials, so store it as a secret.
-- **Danger zone**: **Delete this workspace**, after typing its name.
+- **Delete workspace**: **Delete workspace…**, then type its name to confirm. See [what deleting erases](/admin/records#deleting-the-workspace).
 
 ## Exports
 
-Owners can export the record from the API:
+Admins on Pro and Enterprise can export the record from the API. Each download is itself recorded as an admin change.
 
-- `GET /export/activity.csv` and `GET /export/activity.jsonl`: the workspace's actions, with `member`, `app`, `outcome`, `since`, and `q` filters.
-- `GET /export/audit.csv`: privileged admin changes, such as access and roles.
+- `GET /export/activity.csv`: the workspace's actions, with `member`, `app`, `outcome`, `since`, `until`, and `q` filters.
+- `GET /export/activity.jsonl`: the same actions as JSON lines, with `member`, `app`, and `outcome` filters.
+- `GET /export/audit.csv`: the audit log, with the same `since`, `until`, `what`, `q`, and `target` filters as [Settings › Audit log](https://passportmcp.com/#cp/settings/audit-log). `days` limits it to the last N days.
 - `GET /api/my/activity.csv`: your own actions, on every plan.
+
+What the record holds and how long it's kept: [Records](/admin/records).
 
 Enterprise can stream both records to a SIEM or an OpenTelemetry collector. See [SIEM and OTLP export](/enterprise/siem-export).
 

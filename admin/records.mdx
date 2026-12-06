@@ -1,0 +1,39 @@
+---
+title: "Records"
+description: "What Passport records, who can change it, how long it's kept, and what deleting a workspace erases."
+---
+
+Open in Passport: [Settings › Workspace](https://passportmcp.com/#cp/settings/members)
+
+No one, admins included, can edit or delete a record. Records are kept for 90 days. Deleting the workspace erases them; Passport keeps who deleted it and when.
+
+## What the record holds
+
+- **Activity**: every action an agent or a person took on a connected app, with who, which agent, what, where, when, the rule that decided it, and the result.
+- **Audit log**: every admin change and every change Passport made on its own, such as a rule, an environment, a person's role, or a download of the record. Admins on Pro and Enterprise open it at [Settings › Audit log](https://passportmcp.com/#cp/settings/audit-log).
+
+After a person leaves, the audit log still shows their name.
+
+## Who can change it
+
+No one. The database refuses an edit or a deletion, from Passport's own code as well as from an admin.
+
+What happened stays as it was recorded: who, which agent and credential, what, where, when, the rule, and the summary. A few facts arrive after the action and are filled in then:
+
+- **Blocked → Ran**: the action ran anyway, for example from the app's own website. Passport records how it ran.
+- **Ran → Failed**: the app refused it.
+- **Resource**: when a name pattern becomes a resource of its own, its actions move to it.
+- **Production and run end**: whether the action touched production, and when a script run ended.
+- **App's own record**: the app's report of the action, matched to Passport's decision.
+
+## How long it's kept
+
+90 days, for Activity and the audit log alike. After that, Passport removes it on its own. Nothing else removes a record except deleting the workspace.
+
+To keep a copy longer, download it (each download is itself recorded) or stream it to your SIEM. See [Exports](/admin/settings#exports) and [SIEM and OTLP export](/enterprise/siem-export).
+
+## Deleting the workspace
+
+An admin deletes the workspace in **Settings › Workspace › Delete workspace**, after typing its name. It erases every person, app, token, rule and record (Activity and the audit log) at once. It can't be undone.
+
+Passport keeps the workspace's name, the admin who deleted it, and when, for 90 days. It never keeps an email.

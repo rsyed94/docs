@@ -9,14 +9,14 @@ Passport can stream each workspace's Activity, admin activity, and security even
 
 ## Configure the targets
 
-Both targets are set per workspace with **Stream to your SIEM** and **Stream to OpenTelemetry**, under **Record and backup** in **Settings › Workspace**. Enter one or both:
+Both targets are set per workspace with **Stream to your SIEM** and **Stream to OpenTelemetry**, under **Records and backup** in **Settings › Workspace**. Enter one or both:
 
 <CardGroup cols={2}>
   <Card title="SIEM HTTP endpoint" icon="server">
     An HTTP intake for a SIEM such as Splunk, Datadog, or Microsoft Sentinel. Passport POSTs a JSON body of the shape `{ "source": "mcp-passport", "events": [ ... ] }`.
   </Card>
   <Card title="OTLP endpoint" icon="diagram-project">
-    An OpenTelemetry collector base URL. Passport POSTs OTLP/JSON logs to `<endpoint>/v1/logs`, one log record per event, with a resource attribute `service.name = mcp-passport`.
+    An OpenTelemetry collector base URL, or its full logs URL. Passport POSTs OTLP/JSON logs to `<endpoint>/v1/logs` (a URL already ending in `/v1/logs` is used as it is), one log record per event, with a resource attribute `service.name = mcp-passport`.
   </Card>
 </CardGroup>
 

@@ -104,6 +104,19 @@ passport search ""
 
 `doctor` checks the runtime, credential store, endpoint, sign-in, and protocol without printing credentials. `status` shows your whole setup, and `ready` runs `doctor`'s checks for scripts and CI. If it asks you to sign in, run the `passport login` command shown for **Passport CLI** in [Agents › Add agent](https://passportmcp.com/#agents?add=1).
 
+## A locked computer blocks every agent command
+
+Passport's company lock fails closed: if Node.js or Passport's copy on the computer goes missing, Claude Code, Codex, and Cursor block every shell command, and `sudo passport uninstall --managed` can’t run. Run the lock again to put them back, or remove it by hand, as root:
+
+1. Delete `managed-settings.d/50-passport.json` in `/Library/Application Support/ClaudeCode` (Linux: `/etc/claude-code`).
+2. Delete Passport's lines between `# >>> passport` and `# <<< passport` in `/etc/codex/requirements.toml`.
+3. Delete Passport's two entries in `/Library/Application Support/Cursor/hooks.json` (Linux: `/etc/cursor/hooks.json`).
+4. Delete `/Library/Application Support/Passport` (Linux: `/opt/passport`) and `/usr/local/bin/passport`.
+
+The person at the computer sees only the agent's own hook error, not why.
+
+If `passport status` says the certificate your company's lock uses is missing, the guard can't reach Passport through your proxy. Put the file back, or run the lock again with `--ca none`.
+
 ## Passport CLI exits with an error code
 
 Stable exit codes help scripts and agents:
@@ -117,6 +130,7 @@ Stable exit codes help scripts and agents:
 | `4`  | Waiting for approval (older servers only); the approval id is included                     |
 | `5`  | Blocked, declined, or expired: a rule, a data check, or a person said no                   |
 | `6`  | Usage mistake: an unknown command, option, tool, or app                                    |
+| `7`  | Some agents aren’t locked: `init --lock` couldn’t lock one, or `--check` found one changed |
 
 `passport help` ends with the same table. A mistyped command or option exits `6` and names the closest match, like `Unknown command "stauts". Did you mean: passport status`.
 
