@@ -3,9 +3,9 @@ title: "The guard"
 description: "Passport's guard decides the commands Claude Code, Codex, and Cursor run against GitHub, Railway, Supabase, and more, before they run. GitHub Copilot CLI, Devin Desktop, Gemini CLI, and Antigravity are in preview."
 ---
 
-Open in Passport: [Agents](https://passportmcp.com/#agents)
+Open in Passport: [People](https://passportmcp.com/#people)
 
-Most of what coding agents do to your apps happens in a terminal: `gh pr merge`, `git push`, `railway up`, `terraform apply`, `kubectl delete`. The guard reads each command on your computer before it runs and applies your Allow or Block rules to the ones that change something, so a command and a tool that do the same thing get the same answer. Every decision lands on the record with the person behind the agent.
+Most of what coding agents do to your apps happens in a terminal: `gh pr merge`, `git push`, `railway up`, `supabase db push`. The guard reads each command on your computer before it runs and applies your Allow or Block rules to the ones that change something, so a command and a tool that do the same thing get the same answer. Every decision lands on the record with the person behind the agent.
 
 ## Turn it on
 
@@ -29,7 +29,7 @@ Use `--agent codex` or `cursor` for those agents (`--client` still works). `pass
 
 GitHub Copilot CLI (`--agent copilot`), Devin Desktop (`--agent windsurf`), Gemini CLI (`--agent gemini`), and Antigravity (`--agent antigravity`) are in preview: their support is built from each vendor's documentation and hasn't been verified by a real run. `passport init` leaves them alone; turn one on with its own `passport hook install --agent <agent> --guard --apply`. A preview agent's guard never refuses a command only because Passport couldn't answer or couldn't read the agent's request, and `passport hook status` shows it as `Preview`, not `On`. Devin Desktop is Windsurf's new name (on Windows its file is `%APPDATA%\devin\config.json`); its file also covers the Devin CLI on that computer, not Devin's cloud sessions. Gemini CLI only runs hooks when its hooks setting is on. Google replaced Gemini CLI with Antigravity CLI on June 18, 2026 for unpaid-tier and Google One users, whose sign-in it now refuses; paid API-key and enterprise users keep access for now.
 
-If the guard can't start on this computer (its files were removed), Claude Code (2.1.295 and later) and Cursor refuse shell commands until you run `passport init`. The other agents run them. GitHub Copilot CLI also refuses a command when its hook can't start, so run `passport hook uninstall --agent copilot --apply` before removing Passport.
+If the guard can't start on this computer (its files were removed), Claude Code (2.1.295 and later) and Cursor refuse shell commands until you run `passport init`. If the computer is so busy that the guard hasn't answered after 30 seconds, they refuse only that command: run it again. The other agents run them. GitHub Copilot CLI also refuses a command when its hook can't start, so run `passport hook uninstall --agent copilot --apply` before removing Passport.
 
 Passport adds only its own entries and leaves your other hooks alone. Codex asks you to trust new hooks: open Codex → `/hooks` and trust Passport's hooks.
 
@@ -66,13 +66,13 @@ Each agent on each computer has one guard state, which `passport status` prints:
 
 The Passport CLI reports these at most once a day: from a hook with time to spare and from `passport status`. It sends flags only, never a command, a path, or a setting's value. For Codex it compares the hash Codex stored for Passport's hook in `~/.codex/config.toml` with the hook as written, the way Codex itself decides whether to run it. A report is your computer's own word, so treat it as visibility, not proof. A computer that keeps working but stops reporting for a week reads **Not reporting**.
 
-When an agent's guard turns off after being on, goes out of date, or isn't trusted, its row on **Agents** says so. It clears itself once the fix is in.
+When an agent's guard turns off after being on, goes out of date, or isn't trusted, its row on your page in **People** says so. It clears itself once the fix is in.
 
 ## What the guard does
 
 Before each shell command, the guard reads it on your computer and asks Passport about it when your rules could apply. Passport answers with your workspace's Allow or Block rules (nothing is blocked until an admin adds a Block), the same rules your agents' tool calls through Passport follow, so a command and a tool that do the same thing get the same answer. It asks about:
 
-- a command that changes something in an app your workspace connected in Passport, such as a push to a protected branch, a merge, a deploy or a migration: `gh`, `git push`, `railway`, `supabase`, `terraform`, `kubectl`, `npm`, `wrangler` and `sentry-cli`;
+- a command that changes something in an app your workspace connected in Passport, such as a push to a protected branch, a merge, a deploy or a migration: `gh`, `git push`, `railway` and `supabase`;
 - a command that can't be undone on this computer, such as deleting your home folder, the disk or the project folder.
 
 A block refuses the command at once and names the rule:
@@ -81,11 +81,17 @@ A block refuses the command at once and names the rule:
 Blocked by your company's Passport policy: Delete the repository on acme/web (rule: Block any delete everywhere). This action isn't allowed. Archive the repository instead. Don't retry or work around it; tell the user what you were trying to do. They can see why at https://passport.example/b/cpe_123
 ```
 
-When Passport blocks, the agent is told why and, when there is one, what to do instead. Nothing waits for a person, and your agent doesn't retry. It tells you what it was trying to do. In Passport, an admin chooses **Keep blocked** or **Always allow**, which adds an Allow rule for that action on that resource. A Block rule set to **Watching** lets the command run and records that it would have blocked it.
+When Passport blocks, the agent is told why and, when there is one, what to do instead. Nothing waits for a person, and your agent doesn't retry. It tells you what it was trying to do. In Passport, an admin chooses **Keep blocked** or **Always allow**, which adds an Allow rule for that action on that resource. A Block rule set to **Watch only** lets the command run and records it as **Flagged**.
 
-Any other command gets no answer from Passport and runs through your agent's usual permissions, as does one the guard can't read with confidence (aliases, shell functions, a path held in a variable).
+Any other command gets no answer from Passport and runs through your agent's usual permissions.
 
-Before a command runs, the guard reads the project's package scripts (npm, pnpm, yarn, bun) and make targets it runs, up to three deep, and decides each command inside that calls an app Passport governs as if the agent had typed it, sending each one the same way, with the script's runner and name (npm run deploy). The Cloudflare, Supabase, Sentry and Terraform guards also read the shell and other script files a command runs, up to 64 KB each and two deep. The rest of a script stays on this computer. The guard can't read aliases, shell functions, or a path held in a variable it doesn't know.
+When a command hands a shell text the guard can't read, or runs a file it can't read, every connected app gets "Couldn't read": the most that app's commands could do, refused if a Block anywhere on that app would refuse it. That covers a script piped into a shell from another command (`curl … | bash`, `base64 -d | bash`; text echoed into one is read), a shell or `eval` given a value (`bash -c "$(…)"`), `bash <(…)`, a script file that is missing, over 64 KB, not a regular file, unreadable, named by a value, or written earlier in the same command, a gh alias or extension, `gh` inside a container (`docker run`) or a function that passes its arguments on, and a `trap` string, a shell start-up file (`BASH_ENV`, `ENV`, `ZDOTDIR`) or text a shell runs later (`PS4`, the prompts, `PROMPT_COMMAND`) it can't read. Ones it can read are decided by what they run. A program held in a variable (`"$CLI" pr merge 1`) is read as each app's own command: `"$GIT" status` gets no answer, and a command that changes something gets "Couldn't read" for its target. `git` told to use another repository's files (`GIT_DIR`, `--git-dir`) gets "Couldn't read" for the repository; `git -C <folder>` and `cd <folder>` name that folder's.
+
+A shell set-up line from this list gets no answer and the rest of the line is still read: `eval` of `brew shellenv`, `ssh-agent -s`, `pyenv init -` or `--path`, `rbenv init -`, `nodenv init -`, `fnm env`, `direnv hook <shell>`, `conda shell.<shell> hook`, `zoxide init <shell>` or `starship init <shell>`, by its bare name (or Homebrew's own install path), typed in the command or a profile it sources (not inside `bash -c` or another shell string). So does sourcing an `nvm.sh` that is byte for byte one of nvm's published releases, with no arguments or `--no-use`. Either holds only while everything before it was one of a few things that can't change what a name runs or the files it runs: simple commands joined by `;`, `&&` or `||`, `if … fi`, builtins such as `echo`, `test` and `cd`, a few variables such as `LANG` and `EDITOR`, a few history options, and, inside a profile the command sources, other programs. Anything else (a program typed in the command itself, another builtin, a loop, a function or alias, `PATH` or a tool's own variable set, a command substitution, a file the guard couldn't read) ends it, and the rest gets "Couldn't read".
+
+A Supabase command that only touches the local stack on your computer gets no answer and isn't recorded. When a database command (such as `supabase db query` or `supabase db push`) is given a connection string with `--db-url`, typed in the command and with no other target flag, the guard reads where it points on your computer: your computer counts as the local stack, and a Supabase project's address, or a `postgres.<ref>` user on any host, counts as that project. Anything else, including a string held in a variable, is decided as the most the command could do. The guard can't tell an SSH tunnel to a Supabase database from your computer. The string, its host and its password never leave your computer. A command names the repository or project the guard reads in it: a pull request or issue URL, `GH_REPO` on the command, `--repo`, the folder's. One whose repository or project the guard can't read (`--repo "$REPO"`, `GH_REPO` set outside the command, a value that could be a target flag such as `supabase db query "$SQL"`) is decided as the most that command could do: refused if a Block on any repository or project of that app, or on the app or workspace, would refuse it, and left out of your numbers.
+
+Before a command runs, the guard reads the project's package scripts (npm, pnpm, yarn, bun) and make targets it runs, up to three deep, and decides each command inside that calls an app Passport governs as if the agent had typed it, sending each one the same way, with the script's runner and name (npm run deploy). It also reads the shell strings (bash -c, eval, env -S), heredocs, text echoed into a shell, and the shell and other script files a command runs or sources by name, wherever they are, up to 64 KB each and two deep, for every app. The rest of a script stays on this computer.
 
 ## When Passport can't be reached
 
@@ -98,7 +104,7 @@ The same goes when this computer's sign-in expired: run `passport init` to sign 
 
 ## Stopped agents
 
-When an admin stops an agent in Passport's **Agents**, every command it sends to Passport is refused with "Stopped by Sam. Every call is refused until an admin resumes this agent in Passport." until it is resumed.
+When an admin stops an agent on its page in Passport, every command it sends to Passport is refused with "Stopped by Sam. Every call is refused until an admin resumes this agent in Passport." until it is resumed.
 
 ## Keys
 
@@ -108,7 +114,7 @@ Passport doesn't hold your keys. Your CLIs keep their own sign-ins, and the guar
 
 ## What it can't see
 
-The guard is a guardrail, not a security boundary. Aliases, shell functions defined elsewhere, and code in other languages are beyond it. `--help` and `--dry-run` never trigger it.
+The guard is a guardrail, not a security boundary. Shell aliases and functions defined outside the command are beyond it. Code in other languages (`python -c`, `node -e`, a `.py` or `.mjs` file) is read for the commands it starts when it spells them out; code that builds the command at run time and never names an app can't be read at all, and runs with no answer from Passport. Code that names an app's command but builds the rest gets "Couldn't read" for that app. A command sent to another computer (`ssh host '…'`) gets "Couldn't read" for the app it names. `--help` and `--dry-run` never trigger it.
 
 ## What it records
 
@@ -116,7 +122,7 @@ Passport never receives your prompts or what your agent says. The audit hook rec
 
 After each shell command, the hook sends Passport only:
 
-- the tool that ran, such as `gh` or `terraform`
+- the tool that ran, such as `gh` or `railway`
 - a coarse verb, such as `pr create` or `apply`
 - what kind of command it was: read, write, destructive, api, sql, http, or unknown. Passport shows it as one class: Read, Write, Delete, or Irreversible
 - whether the command succeeded and its exit code, how long it took, and the name of the folder you were in
@@ -155,6 +161,12 @@ The hook never sends, and Passport never stores:
 The guard classifies a command on your computer. What it sends Passport to decide is the app, the target (a repository, a Railway service, a Supabase project) and its SHA-256 digest, the action, the command with its values hidden, for a push the commit SHA it will push, your agent's session id, and a request id.
 
 To decide a command on an app Passport governs, the guard sends Passport a copy of it with its values hidden: the program, its command words and flag names, and the plain words in it, such as a repository, branch, service, environment, tag, or a secret's name. A flag's value, a value set by name (gh secret set NAME VALUE), and anything that looks like a secret or an email address become '…', except the value of a flag that names something, such as --repo, --branch or --tag. A URL is sent without its query or sign-in, and a path from the root (/), your home folder (~), a drive (C:/) or file:// keeps only its last name, even as a kept flag value (gh api's endpoint excepted); a relative path is sent as typed. After --, flags are read as flags too, so their values are hidden. Any other plain word is sent as typed, even a short secret typed as one. For any other command the guard sends no copy of the command.
+
+With a deploy that builds from the folder it runs in (railway up, fly deploy, supabase functions deploy, vercel deploy), the guard also sends the repository (owner/name), the commit and whether the checkout is clean, never a path, a remote URL or a file. Clean is git's view: files git ignores can still ship with the deploy.
+
+The guard also checks the command, and the repository's scripts it reads for it, on this computer for secrets and keys, payment card numbers and US Social Security numbers, and sends Passport only which kinds it found and how many, never a value.
+
+Commands on accounts your company hasn’t connected stay on this computer: the guard sends at most the app’s name, so Passport can look for new projects. On a computer your company locked, the guard sends the command’s target to Passport, which decides nothing and keeps nothing.
 
 ## Turn it off
 

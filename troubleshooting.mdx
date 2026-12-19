@@ -3,7 +3,7 @@ title: "Troubleshooting"
 description: "Fix incomplete sign-in, missing apps, tools that show twice, and common CLI errors."
 ---
 
-Open in Passport: [Agents](https://passportmcp.com/#agents)
+Open in Passport: [People](https://passportmcp.com/#people)
 
 ## An agent stays on "Not used yet"
 
@@ -12,16 +12,16 @@ Passport marks an agent **Active** only after it sees a real request. Setting it
 1. Keep the agent open.
 2. Finish its browser sign-in.
 3. Ask it to list your Passport tools.
-4. Reload **Agents**.
+4. Reload your page in **People**.
 
 ## An agent has a generic or unfamiliar name
 
 Dynamic agents can report their own MCP name, title, and version. Passport
-shows that context in **Agents**; it does not use the claimed name to grant
+shows that context on the agent's person in **People**; it does not use the claimed name to grant
 access. If the agent supplies no usable identity or connection
 label, Passport shows **agent**.
 
-Ask the agent to list Passport tools, then refresh **Agents**. Review the
+Ask the agent to list Passport tools, then refresh your page in **People**. Review the
 agent's owner and its actions before disconnecting it. See
 [agent names](/member/agents#agent-names).
 
@@ -39,7 +39,7 @@ Then ask the agent to refresh its tools. Starting a new chat or task also helps 
 
 You probably have both the normal setup and the **Local bridge** configured for the same agent.
 
-Open **Agents**. The affected row says it is set up twice; choose **Remove duplicate**. Passport removes the local setup and keeps the sign-in that works.
+Open your page in **People**. The affected row says it is set up twice; choose **Remove duplicate**. Passport removes the local setup and keeps the sign-in that works.
 
 ## "Redirect URI is not allowed" when signing into an app
 
@@ -59,7 +59,7 @@ For Mintlify, add the callback URL to your MCP server's allowed OAuth redirect U
 
 Passport will not attribute your activity to the wrong workspace. If this computer's saved Passport sign-in belongs to a different workspace than the one an agent expects, the bridge reports: "This computer's Passport sign-in now belongs to a different workspace. Reconnect this agent from the Passport web app or run `passport-bridge login`."
 
-Reconnect that agent from **Agents** in the intended workspace. This often happens after the same computer signs into another workspace.
+Reconnect that agent from your page in **People** in the intended workspace. This often happens after the same computer signs into another workspace.
 
 ## "This connection isn't signed in"
 
@@ -67,7 +67,7 @@ This means the agent's Passport sign-in expired. It is separate from one app nee
 
 If Claude Desktop uses the **Local bridge**, ask Claude to reconnect Passport. The bridge stays available in a restricted recovery mode and exposes a **Reconnect Passport** action. Open its Passport link, confirm the device code, and finish browser sign-in. Passport restores the tools in the existing Claude session; you do not need to restart Claude.
 
-You can also open **Agents** and choose **Sign in again** on the **Claude Desktop** row. Other agents may need this route when they cannot present the recovery action in chat.
+You can also open your page in **People** and choose **Sign in again** on the **Claude Desktop** row. Other agents may need this route when they cannot present the recovery action in chat.
 
 ## An agent says an app needs sign-in
 
