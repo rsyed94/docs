@@ -38,7 +38,7 @@ The last line is the next step: [`init`](/quickstart/developer) connects those a
 ## What it never does
 
 - **Never shows a key.** Output names the kind of key and where it is. No part of the value is printed or saved, not even its first characters. Signed in, `--verbose` and `--json` give each CLI key a fingerprint (`fp_…`) so you can tell two keys apart: a hash keyed with a secret made on your computer that never leaves it, so nobody can test a guess against it.
-- **Never sends a key.** Without a sign-in the scan reads files on your computer and nothing else, so nothing leaves it. Signed in to Passport, it says what it sends, then sends it: your computer's name and a random id for it, whether each agent's MCP settings could be read, each MCP server's name, which agent has it, how it connects (a host, or a command like `npx`), whether it goes or could go through Passport, and whether it has env values, headers or options in its address (not what they are), and how many keys each app has on your computer, so **To fix** matches. Never env values, arguments, paths, fingerprints, or keys. The scan exits `5` when your workspace's policy doesn't allow an MCP server. `--local`, and `--check` (CI and pre-commit), send nothing.
+- **Never sends a key.** Without a sign-in the scan reads files on your computer and nothing else, so nothing leaves it. Signed in to Passport, it sends the following, then tells you what it sent. To send nothing, use `--local`. It sends your computer's name and a random id for it, whether each agent's MCP settings could be read, each MCP server's name, which agent has it, how it connects (a host, or a command like `npx`), whether it goes or could go through Passport, and whether it has env values, headers or options in its address (not what they are), and how many keys each app has on your computer, so **To fix** matches. Never env values, arguments, paths, fingerprints, or keys. The scan exits `5` when your workspace's policy doesn't allow an MCP server. `--check` (CI and pre-commit) sends nothing either.
 - **Sends your MCP servers without you, but never your keys.** With Passport's hooks installed, your computer also sends the MCP part of that list on its own ([what it sends](/member/cli-hook#what-it-records)). `--local` doesn't change that.
 - **Never changes anything.** It only reads, and it never follows a link out of the project folder.
 
@@ -46,7 +46,7 @@ The last line is the next step: [`init`](/quickstart/developer) connects those a
 
 | Place | What it checks |
 | --- | --- |
-| Agent configs | MCP server settings for Claude Desktop, Claude Code, Cursor, VS Code, and Codex: `env`, headers, arguments, and URLs. Also Claude Code's `settings.json` `env`, and a project's `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json`. |
+| Agent configs | MCP server settings for Claude Desktop, Claude Code, Cursor, VS Code, and Codex: `env`, headers, arguments, and URLs. Also Claude Code's `settings.json` `env`, and a project's `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.claude/settings.json`, `.claude/settings.local.json`, and `.npmrc`. |
 | CLI sign-ins | GitHub CLI, Railway, Vercel, Cloudflare Wrangler, AWS, Stripe CLI, Supabase, npm, and Composer, in the files those CLIs write. |
 | Shell environment | Well-known variable names only, such as `GITHUB_TOKEN`, `RAILWAY_TOKEN`, `STRIPE_API_KEY`, and `AWS_SECRET_ACCESS_KEY`. Other variables are never read. |
 | `.env` files | Files named `.env*` in the current project, up to three folders deep. Skips `node_modules`, `.git`, `vendor`, and build output. Skipped entirely in your home folder. |
@@ -117,7 +117,7 @@ The command exits 0 when it finds nothing high or medium, and 5 when it does. Wi
 }
 ```
 
-`keys` is the CLI keys found on this computer (and npm's token), the list `passport status` shows; signed in, each has a `fingerprint`. `version` changes only when a field changes meaning. `unreadable` counts files the scan found but couldn't read.
+`keys` is the CLI keys found on this computer (and npm's token), the list `passport status` shows; signed in, each has a `fingerprint`, and `inventory` says what was sent about your agents' MCP servers. `version` changes only when a field changes meaning. `unreadable` counts files the scan found but couldn't read.
 
 ## Next
 
