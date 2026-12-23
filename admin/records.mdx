@@ -31,7 +31,10 @@ What happened stays as it was recorded: who, which agent and credential, what, w
 
 90 days, for Activity and the audit log alike. After that, Passport removes it on its own. Nothing else removes a record except deleting the workspace.
 
-To keep a copy longer, download it (each download is itself recorded) or stream it to your SIEM. See [Exports](/admin/settings#exports) and [SIEM and OTLP export](/enterprise/siem-export).
+To keep a copy longer, download it. Each download is itself recorded.
+
+- **Activity**: in [Activity › Everything](https://passportmcp.com/#cp/activity?tab=every), **Export CSV** downloads what the list shows, the newest 50,000 actions at most. For more, pick a shorter period.
+- **Audit log**: **Export CSV** at [Settings › Audit log](https://passportmcp.com/#cp/settings/audit-log). Enterprise can also stream it to a SIEM: see [SIEM and OTLP export](/enterprise/siem-export).
 
 ## Deleting the workspace
 

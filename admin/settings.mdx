@@ -48,16 +48,18 @@ For admins:
 
 ## Exports
 
-Admins on Pro and Enterprise can export the record from the API. Each download is itself recorded as an admin change.
+Activity's own record is **Export CSV** under [Activity › Everything](https://passportmcp.com/#cp/activity?tab=every).
 
-- `GET /export/activity.csv`: the workspace's actions, with `member`, `app`, `outcome`, `since`, `until`, and `q` filters.
-- `GET /export/activity.jsonl`: the same actions as JSON lines, with `member`, `app`, and `outcome` filters.
+Admins on Pro and Enterprise can also export these from the API. Each download is itself recorded as an admin change.
+
+- `GET /export/activity.csv`: the log of app calls and CLI commands, a separate log from what Activity lists, with `member`, `app`, `outcome`, `since`, `until`, and `q` filters.
+- `GET /export/activity.jsonl`: the same log as JSON lines, its newest 5,000, with `member`, `app`, and `outcome` filters.
+- `GET /api/my/activity.csv`: your own calls and commands from the same log, on every plan.
 - `GET /export/audit.csv`: the audit log, with the same `since`, `until`, `what`, `q`, and `target` filters as [Settings › Audit log](https://passportmcp.com/#cp/settings/audit-log). `days` limits it to the last N days.
-- `GET /api/my/activity.csv`: your own actions, on every plan.
 
 What the record holds and how long it's kept: [Records](/admin/records).
 
-Enterprise can stream both records to a SIEM or an OpenTelemetry collector. See [SIEM and OTLP export](/enterprise/siem-export).
+Enterprise can stream the audit log, workspace notices, and security findings to a SIEM or an OpenTelemetry collector. Activity and block alerts aren't streamed. See [SIEM and OTLP export](/enterprise/siem-export).
 
 ## Billing
 
