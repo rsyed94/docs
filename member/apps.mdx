@@ -5,9 +5,9 @@ description: "Add and connect apps, see who can use each one, place its resource
 
 Open in Passport: [Apps](https://passportmcp.com/#apps)
 
-**Apps** is everything your agents act on under your rules: GitHub, Railway, Supabase, and Sentry, plus other apps such as Linear and Notion. An app appears here only once an admin connects an account of it. Anything else runs as if Passport weren’t installed. For each one, Passport decides what agents do before it runs, whether they use the app's tools or its CLI.
+**Apps** is everything your agents act on under your rules: GitHub, Railway, Supabase, and Sentry. An app is **Enabled** once an admin connects an account of it. Until then what agents do on it runs as if Passport weren’t installed. For each one, Passport decides what agents do before it runs, whether they use the app's tools or its CLI.
 
-For admins, it also shows a card for each MCP server agents connect to on their own, as each computer last reported them. One nobody has approved says **Not approved**. A signed-in computer with Passport's hooks reports about once a day and soon after its agents' MCP settings change; `passport scan` reports right away. One removed on a computer leaves with its next report, and keeps its approval if it comes back. Passport doesn't check or record what those do. Approving one records that you looked at it; it blocks and allows nothing. {/* copy-style-allow mcp-for-app: MCP servers, not apps */}
+For admins, **Also in use** lists what agents use that nobody enabled. An app agents still call that isn’t connected says **Not connected**. Each MCP server agents connect to on their own has a card too, as each computer last reported them. One nobody has approved says **Not approved**. A signed-in computer with Passport's hooks reports about once a day and soon after its agents' MCP settings change; `passport scan` reports right away. One removed on a computer leaves with its next report, and keeps its approval if it comes back. Passport doesn't check or record what those do. Approving one records that you looked at it and moves it to Enabled; it blocks and allows nothing. {/* copy-style-allow mcp-for-app: MCP servers, not apps */}
 
 An app is also its vendor's CLI. Railway's tools and the `railway` commands agents run belong to the Railway app.
 
@@ -45,7 +45,7 @@ A tool counts as Read only when Passport can tell it is. Anything else counts as
 
 ### Environments
 
-Every target on this app, such as a Railway environment, a Supabase branch, or a repository, and where it sits: **Production**, **Staging**, or **Development**. The list fills itself: Passport reads your connected apps in the background (read-only) and places each target by the vendor's own words, such as "Railway calls it production" or "Neon's default branch", grouped by the project or account it belongs to, with the services that run there. A choice someone made always wins.
+Every target on this app, such as a Railway environment, a Supabase branch, or a repository, and where it sits: **Production**, **Staging**, or **Development**. The list fills itself: Passport reads your connected apps in the background (read-only) and places each target by the vendor's own words, such as "Railway calls it production", grouped by the project or account it belongs to, with the services that run there. A choice someone made always wins.
 
 A target nothing places reads **Not placed · treated as Production**, with one question: "Is acme-api / blue Production, Staging or Development?" Answer once and it applies to everyone. Admins answer with its select; everyone else sees "Ask an admin to change where these sit."
 
