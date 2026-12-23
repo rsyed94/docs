@@ -1,11 +1,11 @@
 ---
 title: "SIEM and OTLP export"
-description: "Stream your workspace's Activity, admin activity, and security events to your SIEM over HTTP, or to an OpenTelemetry collector."
+description: "Stream your workspace's audit log, workspace notices, and security findings to your SIEM over HTTP, or to an OpenTelemetry collector."
 ---
 
 Open in Passport: [Settings › Workspace](https://passportmcp.com/#settings/workspace)
 
-Passport can stream each workspace's Activity, admin activity, and security events to your own SIEM and to an OpenTelemetry collector. Each workspace reads its own targets, so a tenant's events only ever go to that tenant's endpoints. Export is available on the Enterprise plan.
+Passport can stream each workspace's audit log, workspace notices (such as a guard turned off or an app's tools changing), and security findings to your own SIEM and to an OpenTelemetry collector. Activity, what agents did, and block alerts aren't streamed: to keep Activity longer than 90 days, download it, as [Records](/admin/records) says. Each workspace reads its own targets, so a tenant's events only ever go to that tenant's endpoints. Export is available on the Enterprise plan.
 
 ## Configure the targets
 
