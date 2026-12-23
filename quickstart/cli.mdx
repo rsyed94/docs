@@ -139,7 +139,7 @@ Every command accepts `--profile`, `--json`, `--timeout`, `--quiet`, and `--call
 
 On a terminal, output wraps to your window (at least 40 columns) and a line that updates in place, like a countdown, always fits on one row. Piped output never wraps and has no color, so scripts read the same lines at any width. `NO_COLOR` turns color off, and `--json` output only ever gains fields.
 
-`passport scan`, signed in, also tells your workspace which MCP servers your agents use. It is headless and cross-platform, which suits an onboarding script or a scheduled MDM job, and it reports limited configuration metadata only, never paths, commands or arguments, environment values, headers, credentials, endpoint paths or query strings, prompts, files, tool payloads, or traffic. `--check` (CI and pre-commit) never reports. See [the scan](/member/scan).
+`passport scan`, signed in, also tells your workspace which MCP servers your agents use. It is headless and cross-platform, which suits an onboarding script or a scheduled MDM job, and it reports limited configuration metadata only, never paths, commands or arguments, environment values, headers, credentials, endpoint paths or query strings, prompts, files, tool payloads, or traffic. `--check` (CI and pre-commit) never reports. With Passport’s hooks installed, the computer also reports this on its own, about once a day and soon after it changes, where your company’s plan lists MCP servers. See [the scan](/member/scan).
 
 ## Diagnose and complete
 
