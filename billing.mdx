@@ -5,7 +5,7 @@ description: "What Free, Pro, and Enterprise include, how seats work, and how to
 
 Open in Passport: [Settings › Billing](https://passportmcp.com/#settings/billing)
 
-Passport has three plans. Every plan includes unlimited apps, the full app catalog, Passport CLI, and Passport's one MCP server URL. Free is for one person. Pro is the team plan: People and the whole workspace's agents and record. Enterprise adds company-wide controls for identity and streaming to your SIEM.
+Passport has three plans. Every plan includes Passport CLI and Passport's one MCP server URL. Free is for one person. Pro is the team plan, with unlimited people and automations. Enterprise adds company-wide controls for identity and streaming to your SIEM.
 
 ## Plans
 
@@ -15,8 +15,7 @@ Passport has three plans. Every plan includes unlimited apps, the full app catal
   </Card>
   <Card title="Pro" icon="rocket">
     **$15 per person per month.** For teams. Everyone gets the same apps and rules in every agent. Unlimited people and
-    automations, the People page, access by person, every agent in the workspace on **Agents › Everyone**, and the
-    workspace's record with CSV and JSONL export.
+    automations, teams, the audit log with CSV export, and CSV and JSONL export of activity from the API.
   </Card>
   <Card title="Enterprise" icon="building">
     **$30 per person per month.** Everything in Pro, plus OIDC SSO; SCIM; domain joining; SIEM
@@ -26,9 +25,9 @@ Passport has three plans. Every plan includes unlimited apps, the full app catal
 
 ## How apps work on each plan
 
-Verified catalog apps are open: choose **Add**, and Passport either finishes the connection or asks an admin when a shared company credential is required. On Enterprise, a workspace can review new apps first, and members see **Ask an admin to add**. There is no app limit on any plan.
+Passport connects GitHub, Railway, Supabase, and Sentry. An admin adds them from [Apps](/member/apps), and everyone in the workspace can use them. If an app needs setup or a higher plan first, Passport says so. No plan limits how many you add.
 
-On every plan, workspace admins can finish technical setup (company API keys, OAuth clients, custom URLs, removing apps). Protection for Passport's own tokens and each person's rules also stay on every plan. Pro adds access by person, and the workspace's record with export. Enterprise adds streaming the audit log to your SIEM.
+On every plan, workspace admins can finish technical setup (company API keys, OAuth clients, custom URLs, removing apps). Protection for Passport's own tokens and each person's rules also stay on every plan. Pro adds teams and the audit log. Enterprise adds streaming the audit log to your SIEM.
 
 Passport CLI is included on every plan and uses the same rules and record as every other agent.
 
@@ -61,7 +60,7 @@ If a workspace has more people than its plan allows, for example after a trial o
 Changing plans never deletes configuration. Settings that need a higher plan are kept but stop applying until that plan is active again.
 
 - **Enterprise to Pro:** SSO, SCIM, domain joining, and streaming stop applying. People and the workspace's record keep working.
-- **Pro to Free:** the People page and the workspace's record pause. Per-person access keeps restricting access until an owner resets the app to workspace-wide read-only or full.
+- **Pro to Free:** the audit log, the API's exports, and managing teams and enrollment keys pause. People, apps, and Activity keep working.
 
 ## Upgrade, change, or cancel
 
