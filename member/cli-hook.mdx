@@ -124,6 +124,15 @@ Passport doesn't hold your keys. Your CLIs keep their own sign-ins, and the guar
 
 The guard is a guardrail, not a security boundary. Shell aliases and functions defined outside the command are beyond it. Code in other languages (`python -c`, `node -e`, a `.py` or `.mjs` file) is read for the commands it starts when it spells them out; code that builds the command at run time and never names an app can't be read at all, and runs with no answer from Passport. Code that names an app's command but builds the rest gets "Couldn't read" for that app. A command sent to another computer (`ssh host '…'`) gets "Couldn't read" for the app it names. `--help` and `--dry-run` never trigger it.
 
+## On Windows
+
+The guard doesn't fully work on Windows yet. These run unchecked, and nothing is recorded:
+
+- Commands that take their repository from the folder they run in, such as `git push`, `git push --force`, and `gh pr merge 12`.
+- Commands Claude Code runs with its PowerShell tool.
+
+Commands that name what they act on, such as `gh repo delete acme/api`, are checked as usual.
+
 ## What it records
 
 Passport never receives your prompts or what your agent says. The audit hook records what each command did and where, such as its app, action, risk, result and exit code, how long it took, folder name, repository and branch, the names of what it created or removed, how many times in a row it failed, and the agent, its session and model. It sends no copy of the command. From the output it sends only up to 3 links to pages on the app, whether the command succeeded and its exit code, and which CLI's sign-in expired. Never the rest of the output or your folder's path.
