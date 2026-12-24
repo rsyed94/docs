@@ -7,16 +7,16 @@ Open in Passport: [Apps](https://passportmcp.com/#apps)
 
 Start here if you created the workspace. Connect the app your coding agents touch most, usually GitHub, prove the guard on your own computer, then invite other people.
 
-On Free, you're the workspace's admin. On Pro and Enterprise, admins are **owners**: they also get **People** in the account menu, and **Mine** or **Everyone** on Agents.
+Whoever creates the workspace is its admin.
 
 ## 1. Connect an app
 
-Open [Apps](https://passportmcp.com/#apps) and choose **Add app**.
+Open [Apps](https://passportmcp.com/#apps) and choose **Add an app**.
 
-- Search for an app you already use and choose **Add**.
+- Pick GitHub, Railway, Supabase, or Sentry. If one needs setup or a higher plan first, Passport says so.
 - Finish your own sign-in, or the setup step Passport asks for, such as a shared key or an OAuth client. The app's page has **Set up** for that.
 
-Verified catalog apps are self-service on Free and Pro. See [Apps](/member/apps).
+See [Apps](/member/apps).
 
 ## 2. Add your agent
 
@@ -30,19 +30,19 @@ Ask the agent to do something, then check that it shows **Active** on Agents. Do
 
 ## 3. Invite people
 
-On Pro and Enterprise, open **People** from the menu under your name and choose **Invite people**. Paste as many addresses as you like, pick a role, and Passport emails each one an invite. See [People](/admin/people-and-teams).
+Open **People** and choose **Invite people**. Paste as many addresses as you like, pick a role, and Passport emails each one an invite. See [People](/admin/people-and-teams).
 
 ## 4. Add controls
 
 Nothing is blocked until you add a Block rule, so start by watching what Passport decides, and add a rule when there's a clear need, such as blocking every Delete in your production repository. Home shows where the guard is on ("Guard on: 3 of 4 computers") and what Passport decided this week.
 
 - To refuse secrets and keys, add a Block rule on what calls carry. Passport's own tokens are refused on every plan.
-- Pro adds **Who can use it** by person on each app, and every agent on **Agents › Everyone**.
+- Pro adds teams and the [audit log](/admin/records).
 - Enterprise adds [single sign-on](/enterprise/sso-oidc), [SCIM](/enterprise/scim), and [streaming to your SIEM](/enterprise/siem-export).
 
 <CardGroup cols={2}>
   <Card title="Apps" icon="key" href="/member/apps">
-    Decide who can use each app and what they can do.
+    Connect apps and choose which tools agents get.
   </Card>
   <Card title="Plans and billing" icon="credit-card" href="/billing">
     Compare Free, Pro, and Enterprise.

@@ -35,21 +35,7 @@ What an agent may do: Passport runs an action your rules allow and blocks the re
 
 ## Access
 
-Access answers one question: what may this person do with this app?
-
-<CardGroup cols={3}>
-  <Card title="Full access" icon="unlock">
-    Every tool, Read through Irreversible.
-  </Card>
-  <Card title="Read-only" icon="glasses">
-    Only Read tools. The rest are hidden from agents.
-  </Card>
-  <Card title="No access" icon="ban">
-    The app isn't shown to that person.
-  </Card>
-</CardGroup>
-
-Admins set it under **Who can use it** on each app's page, for everyone or, on Pro and Enterprise, per person. Access comes before every rule.
+Everyone in the workspace can use every app it has connected. Rules decide what their agents may do, by tool or by command. Admins can also turn off any of an app's MCP tools for everyone.
 
 ## What happens during a call
 
@@ -57,9 +43,9 @@ Admins set it under **Who can use it** on each app's page, for everyone or, on P
   <Step title="Identify the person and agent">
     Passport checks who is signed in and which agent is calling.
   </Step>
-  <Step title="Apply access, then rules">
-    Apps and tools the person may not use are hidden and blocked, and no rule can change that. Then rules run or
-    block the action.
+  <Step title="Check the tool, then the rules">
+    Tools an admin turned off are hidden and blocked, and no rule can change that. Then rules run or block the
+    action.
   </Step>
   <Step title="Inspect the request">Data checks inspect what the agent sends before Passport contacts the app.</Step>
   <Step title="Call the app">Passport uses the connected account on the person's behalf.</Step>
@@ -70,7 +56,7 @@ Admins set it under **Who can use it** on each app's page, for everyone or, on P
 
 ## People and roles
 
-- **Owners** manage apps, people, rules, and the workspace. On Pro and Enterprise they get **People** and can switch Agents to **Everyone**. On Free, the one person in the workspace is its admin.
+- **Owners** manage apps, people, rules, and the workspace. On Free, the one person in the workspace is its admin.
 - **Members** connect agents and use the apps available to them.
 - **Agent tokens** connect scripts and CI. Each belongs to the person who created it.
 

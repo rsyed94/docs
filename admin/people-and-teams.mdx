@@ -1,11 +1,11 @@
 ---
 title: "People"
-description: "Invite people, answer join requests, manage roles, and deactivate people (Pro and Enterprise)."
+description: "Invite people, answer join requests, manage roles, and deactivate people."
 ---
 
 Open in Passport: [People](https://passportmcp.com/#people)
 
-**People** is in the menu under your name, for owners on Pro and Enterprise. It lists who's in the workspace and what their agents can do.
+**People** is in the menu, for admins. It lists who's in the workspace and what their agents can do.
 
 ## Invite people
 
@@ -38,7 +38,7 @@ Open a person for their page:
 | Role | Can do |
 | --- | --- |
 | **Owner** | Manage apps, people, rules, and the workspace. The first person in a workspace is an owner. |
-| **Member** | Connect their agents and use the apps they have access to. |
+| **Member** | Connect their agents and use the workspace's apps. |
 
 Invites call the owner role **Admin**. A workspace always keeps at least one owner: Passport won't let the last one step down, be deactivated, or be removed.
 
@@ -53,7 +53,7 @@ Free and Pro workspaces are invite-only. On Enterprise, **Settings › Workspace
 
 ## Deactivate and reactivate
 
-Deactivating someone signs them out everywhere right away, stops agent tokens they own, and disconnects their connected accounts, so nothing re-arms later. Reactivating gives access back; they reconnect their own accounts. **Remove** deletes them and their access settings, and can't be undone.
+Deactivating someone signs them out everywhere right away, stops agent tokens they own, and disconnects their connected accounts, so nothing re-arms later. Reactivating gives access back; they reconnect their own accounts. **Remove** deletes them, and can't be undone.
 
 <Note>
   The same lifecycle runs through SCIM. Deprovisioning someone in your identity provider does exactly this, and Passport

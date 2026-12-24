@@ -1,6 +1,6 @@
 ---
 title: "Apps"
-description: "Add and connect apps, see who can use each one, place its resources, and hold its keys."
+description: "Add and connect apps, choose which tools agents get, place resources, and see which keys are on computers."
 ---
 
 Open in Passport: [Apps](https://passportmcp.com/#apps)
@@ -19,7 +19,7 @@ Owners also see **Workspace apps**: apps in the workspace they haven't connected
 
 ## Add an app
 
-**Add app** opens a search of the app catalog. Each app shows what you can do: **Add**, **Ask an admin to add** when your workspace reviews new apps, or **Added** when it's already yours. Adding one opens the app's own sign-in in a new window; finish there and the app is ready. An app an admin adds gives everyone **Full access** (your rules still apply); one a member adds, or any app added under catalog rules, starts **Read-only** until an admin changes it.
+For admins. **Add an app** opens the **Catalog**: GitHub, Railway, Supabase, and Sentry, the apps Passport connects today. Choose one and follow its steps. Everyone in the workspace can then use it, under your rules.
 
 Some apps need a one-time company setup before anyone can connect, such as a shared key or an OAuth client. Passport says so instead of offering a sign-in that can't work, and an admin finishes it from the app's page.
 
@@ -35,13 +35,7 @@ Your account for the app. With more than one, each has **Sign in again**, **Rena
 
 ### Who can use it
 
-For admins. **People** is **Everyone**, including people who join later, or the people you add. **Access** is **Full access** or **Read-only**, for all of them or per person:
-
-- **Full access**: every tool, Read through Irreversible.
-- **Read-only**: only Read tools. The rest are hidden from agents, and a call to one is blocked.
-- No access: the app isn't shown.
-
-A tool counts as Read only when Passport can tell it is. Anything else counts as a write and is withheld under Read-only. Access comes before every rule: no rule gets past it.
+Everyone in the workspace, including people who join later. To limit what agents do, add a rule or turn off one of the app's MCP tools. A tool that's off is hidden from agents, and no rule gets past that. Commands agents run in a terminal follow your rules only.
 
 ### Environments
 
@@ -66,8 +60,7 @@ For a repository host, such as GitHub: what your workspace has said about script
 How many tools the app has by class, with every tool and its state under it:
 
 - **Allowed**: your agents can use it, and calls run without asking.
-- **Asks**: your agents can use it, but a person approves each call.
-- **Withheld**: your access, an admin's switch, or a rule keeps it from your agents.
+- **Withheld**: an admin's switch or a pending review keeps it from your agents.
 
 When the app adds or changes tools, they stay off until an admin reviews them, unless a change is low risk: a read tool that only gains optional parameters or new wording, and passes Passport's checks. Admins see a line saying how many wait, with **Review**. Review lists each one as **New**, **Changed**, or **Flagged**, with **Turn on** or **Keep off**, and **Turn on all** (or only the unflagged ones). A tool whose new description looks like a poisoning attempt is flagged and stays off until reviewed. Until then, an agent that calls a held tool is told an admin review is pending.
 
@@ -87,6 +80,6 @@ Where the provider needs your own OAuth client, the dialog shows the callback UR
 
 ## Requests
 
-When your workspace reviews new apps, **Ask an admin to add** files a request. Agents can file requests too, with a one-line reason, when a rule blocks them or a task needs an app the person doesn't have. A request names the agent that filed it, never installs or grants anything, and waits for an admin. For someone with **Read-only**, an agent can ask for **Full access**; approving it gives Full to exactly the people who asked.
+Anyone can ask an admin for an app the workspace doesn't have yet. Agents can file requests too, with a one-line reason, when a rule blocks them or a task needs an app that isn't there. A request names the agent that filed it, never installs or grants anything, and waits for an admin.
 
 See also [Managed API apps](/admin/managed-api-integrations).

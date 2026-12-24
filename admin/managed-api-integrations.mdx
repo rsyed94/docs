@@ -17,9 +17,8 @@ Passport's other apps are GitHub's, Railway's, Supabase's and Sentry's own MCP s
 
 The transport does not change the control plane. Managed API actions use the same:
 
-- catalog request and admin approval flow
+- requests to an admin for an app
 - per-person OAuth connection and reconnect flow
-- Full, Read-only, and None passes
 - person and agent visibility
 - per-tool switches, action classes, and drift alerts
 - members' rules
@@ -47,10 +46,10 @@ PASSPORT_OAUTH_GITHUB_API_CLIENT_SECRET
 When a managed client is absent, an admin can add the provider-issued client ID and secret in the app setup. Members then connect their own accounts through the same consent screen. Provider access and refresh tokens are encrypted at rest and are never returned to the agent.
 
 <Note>
-  Choose the provider scopes required by the actions you enable. Passport's passes and approvals narrow what an agent
-  can invoke, but they do not replace least-privilege OAuth scopes at the provider.
+  Choose the provider scopes required by the actions you enable. Passport's rules and tool switches narrow what an
+  agent can invoke, but they do not replace least-privilege OAuth scopes at the provider.
 </Note>
 
 ## Compatibility
 
-Existing app records and URLs are unchanged. The stored `apps` aggregate remains stable; older records infer their protocol from their existing kind. Managed API apps are additive, so agents and passes keep working without migration.
+Existing app records and URLs are unchanged. The stored `apps` aggregate remains stable; older records infer their protocol from their existing kind. Managed API apps are additive, so agents keep working without migration.
