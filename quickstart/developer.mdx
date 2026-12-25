@@ -5,7 +5,7 @@ description: "Put Passport's guard in front of what Claude Code, Codex, and Curs
 
 Open in Passport: [People](https://passportmcp.com/#people)
 
-Coding agents run `gh`, `railway`, and `supabase` with your own sign-ins. Passport's guard decides each consequential command before it runs, under your workspace's Allow or Block rules, and records what it decided. Nothing waits for you: a blocked command is refused at once, with the rule that refused it.
+Coding agents run `gh`, `railway`, and `supabase` with your own sign-ins. Passport's guard decides each consequential command before it runs, under your workspace's Allow or Block rules, and records what it decided. Nothing waits for you: a blocked command is refused at once, with the rule that refused it. On Windows the guard [misses some commands](/member/cli-hook#on-windows), so don't rely on it there yet.
 
 ## 1. See which keys your agents can reach
 
@@ -57,7 +57,7 @@ services.
 
 Press Enter for the recommended setup, or type `n` to go step by step: each step then asks on its own, and you can skip any of them.
 
-- **Sign in** creates your workspace if you're new. Already signed in on this computer? Init uses that sign-in.
+- **Sign in** opens your browser. New to Passport? Use the email address your invite went to. Already signed in on this computer? Init uses that sign-in.
 - **Apps** covers Railway, Supabase, and GitHub when it finds a key or the app's CLI. If your workspace reviews new apps first, init says so and your admin gets the request. With no apps found, step by step lets you pick some.
 - **Keys** stay on your computer: Passport doesn't hold keys, so your CLIs keep their own sign-ins and Passport decides each command first. Init lists the keys it found, so you know where an agent could read one. See [Keys](/member/cli-hook#keys).
 - **Agents** adds Passport's one address, `https://passportmcp.com/mcp`, to Claude Code, Codex, Cursor, and VS Code. Each agent signs you in through your browser the first time, so no key or token goes in its settings. An agent still on your workspace's own older address (`/w/ws_…/mcp`) or on a local bridge moves to the one address. For Claude Desktop, init copies the address for you to paste in **Settings › Connectors › Add custom connector**.
