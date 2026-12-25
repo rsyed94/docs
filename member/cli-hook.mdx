@@ -116,7 +116,7 @@ When an admin stops an agent on its page in Passport, every command it sends to 
 
 ## Keys
 
-Passport doesn't hold your keys. Your CLIs keep their own sign-ins, and the guard asks Passport about each command before it runs.
+Passport doesn't hold your CLIs' keys. They keep their own sign-ins, which stay on your computer, and the guard asks Passport about each command before it runs.
 
 `passport scan` and `passport status` list the CLI keys found on your computer, so you know where an agent could read one. They stay where they are. Signed in, both send Passport this computer's name and how many keys each app has, never a key. `passport scan --local` sends nothing.
 
@@ -135,7 +135,7 @@ Commands that name what they act on, such as `gh repo delete acme/api`, are chec
 
 ## What it records
 
-Passport never receives your prompts or what your agent says. The audit hook records what each command did and where, such as its app, action, risk, result and exit code, how long it took, folder name, repository and branch, the names of what it created or removed, how many times in a row it failed, and the agent, its session and model. It sends no copy of the command. From the output it sends only up to 3 links to pages on the app, whether the command succeeded and its exit code, and which CLI's sign-in expired. Never the rest of the output or your folder's path.
+Passport never receives your conversation with the agent. The audit hook records what each command did and where, such as its app, action, risk, result and exit code, how long it took, folder name, repository and branch, the names of what it created or removed, how many times in a row it failed, and the agent, its session and model. It sends no copy of the command. From the output it sends only up to 3 links to pages on the app, whether the command succeeded and its exit code, and which CLI's sign-in expired. Never the rest of the output or your folder's path.
 
 After each shell command, the hook sends Passport only:
 
@@ -174,7 +174,7 @@ The hook also tells the agent, in its own words, so it can fix things without yo
 The hook never sends, and Passport never stores:
 
 - a command as typed: the audit hook sends no copy, and the guard only the copy with its values hidden described below
-- the rest of the command's output: only the links above
+- the rest of the command's output: only the links and ids above
 - your full folder path, only the last folder name
 - anything else from your environment, including tokens. From there it sends only the session identifier Claude Code or Codex puts there, and settings that say where a command acts, such as `RAILWAY_PROJECT_ID` or the host of your npm registry
 - anything said in an agent's transcript. From a Codex session's file the CLI reads only when a turn starts and ends, and which session started it
