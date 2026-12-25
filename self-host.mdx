@@ -53,7 +53,7 @@ When `NODE_ENV=production`, Passport fails closed: a misconfigured deployment re
 - `PASSPORT_ENCRYPTION_KEY` contains at least 32 bytes of random key material. Without it, upstream OAuth tokens and company keys would be stored in plaintext.
 - `PUBLIC_URL` is set and starts with `https://`. Otherwise OAuth callbacks and CORS would trust the `Host` header.
 - `PASSPORT_DEMO` is explicit, either `off` (recommended) or `on`.
-- `PASSPORT_BILLING_MODE` is explicit. Use `self-hosted` to intentionally enable Enterprise without Stripe, or `hosted` with a complete Stripe configuration.
+- `PASSPORT_BILLING_MODE` is explicit. Use `self-hosted` to intentionally turn on every feature without Stripe, or `hosted` with a complete Stripe configuration.
 - `PASSPORT_SIGNUP_MODE` is explicit: `off`, `open`, or `domain`. If signup is enabled, configure either verified email or Google/GitHub identity login. With `PASSPORT_EMAIL_VERIFY=off`, production becomes provider-only: typed email addresses cannot create sessions or workspaces.
 
 <Warning>
@@ -107,8 +107,8 @@ When `NODE_ENV=production`, Passport fails closed: a misconfigured deployment re
 
 | Variable                 | Default                                            | Meaning                                                                                                                                                                                                                                            |
 | ------------------------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PASSPORT_SIGNUP_MODE`   | `off` in production, `open` locally                | `open` lets anyone self-create an account, `domain` restricts to `PASSPORT_EMAIL_DOMAINS`, `off` allows only people already provisioned (recommended for production).                                                                              |
-| `PASSPORT_EMAIL_DOMAINS` | (empty)                                            | Comma-separated domains allowed when `PASSPORT_SIGNUP_MODE=domain`.                                                                                                                                                                                |
+| `PASSPORT_SIGNUP_MODE`   | `off` in production, `open` locally                | `open` lets anyone self-create an account, `domain` restricts to `PASSPORT_EMAIL_DOMAINS`, one workspace per company, `off` allows only people already provisioned (recommended for production).                                                                              |
+| `PASSPORT_EMAIL_DOMAINS` | (empty)                                            | Comma-separated domains allowed when `PASSPORT_SIGNUP_MODE=domain`. Free mail domains such as `gmail.com` are ignored.                                                                                                                                                                                |
 | `PASSPORT_EMAIL_VERIFY`  | on in production when email is configured          | Whether browser sign-in on a real workspace uses an emailed one-time link. `on` or `off` overrides. In production, `off` disables typed-email sign-in and signup; a signup-enabled deployment must then configure Google or GitHub identity login. |
 | `PASSPORT_DEMO`          | `off` in production (opt in with `on`); on locally | Whether the seeded demo workspace exists. Set `off` in production so no mock data is ever served. Must be explicit in production.                                                                                                                  |
 
@@ -148,7 +148,7 @@ You can also let a person sign into Passport itself with Google or GitHub by set
 
 ## Billing (Stripe)
 
-Set `PASSPORT_BILLING_MODE=self-hosted` to intentionally enable Enterprise for every workspace without Stripe. Production refuses an omitted mode, and self-hosted mode rejects dormant Stripe settings so a deployment cannot silently mix the appliance and hosted billing contracts.
+Set `PASSPORT_BILLING_MODE=self-hosted` to intentionally turn on every feature for every workspace without Stripe. Production refuses an omitted mode, and self-hosted mode rejects dormant Stripe settings so a deployment cannot silently mix the appliance and hosted billing contracts.
 
 For a hosted service, set `PASSPORT_BILLING_MODE=hosted` and configure the key, webhook secret, and both distinct Stripe price IDs. Production refuses to start when any part is missing or inconsistent. It also forbids redirecting `STRIPE_API_BASE` away from Stripe; that override is only for local tests.
 
@@ -157,8 +157,8 @@ For a hosted service, set `PASSPORT_BILLING_MODE=hosted` and configure the key, 
 | `PASSPORT_BILLING_MODE`   | inferred only outside production | Required in production: `hosted` or `self-hosted`.                                                                 |
 | `STRIPE_SECRET_KEY`       | (empty)                          | Required in hosted mode; authorizes Stripe API calls.                                                              |
 | `STRIPE_WEBHOOK_SECRET`   | (empty)                          | Required in hosted mode; verifies `POST /webhooks/stripe` signatures.                                              |
-| `STRIPE_PRICE_TEAM`       | (empty)                          | Required in hosted mode; distinct per-seat price ID for the public Pro tier.                                       |
-| `STRIPE_PRICE_BUSINESS`   | (empty)                          | Required in hosted mode; distinct per-seat price ID for the public Enterprise tier.                                |
+| `STRIPE_PRICE_TEAM`       | (empty)                          | Required in hosted mode; distinct per-seat price ID for the `team` plan.                                          |
+| `STRIPE_PRICE_BUSINESS`   | (empty)                          | Required in hosted mode; distinct per-seat price ID for the `business` plan.                                    |
 | `PASSPORT_PLAN_OVERRIDES` | (empty)                          | Operator plan grants that bypass Stripe, for example `ws_x:business,ws_y:team`. These outrank a paid subscription. |
 
 ## Gateway rate limits

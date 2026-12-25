@@ -10,8 +10,8 @@ No one, admins included, can edit or delete a record. Records are kept for 90 da
 ## What the record holds
 
 - **Activity**: every action an agent or a person took on a connected app, with who, which agent, what, where, when, the rule that decided it, and the result.
-  What an app did because of an action, such as the push to `main` a merge makes or GitHub deleting the merged branch, is listed under that action and never counted as an action of its own. The CSV export, the record, keeps each as its own line and names the action it came from in **Result of**, so it can hold more lines than Activity counts.
-- **Audit log**: every admin change and every change Passport made on its own, such as a rule, an environment, a person's role, or a download of the record. Admins on Pro and Enterprise open it at [Settings › Audit log](https://passportmcp.com/#cp/settings/audit-log).
+  What an app did because of an action, such as the push to `main` a merge makes or GitHub deleting the merged branch, is listed under that action and never counted as an action of its own. The CSV export, the record, keeps each as its own line and names the action it came from in **Result of**, so it can hold more lines than Activity counts. **Session** is Passport's id for the agent session an action ran in, so you can group a session's actions; it's empty when none is known.
+- **Audit log**: every admin change and every change Passport made on its own, such as a rule, an environment, a person's role, or a download of the record. Admins open it at [Settings › Audit log](https://passportmcp.com/#cp/settings/audit-log), if your plan includes it.
 
 After a person leaves, the audit log still shows their name.
 
@@ -26,6 +26,7 @@ What happened stays as it was recorded: who, which agent and credential, what, w
 - **Resource**: when a name pattern becomes a resource of its own, its actions move to it.
 - **Production and run end**: whether the action touched production, and when a script run ended.
 - **App's own record**: the app's report of the action, matched to Passport's decision.
+- **Session**: which agent session an action ran in, when that was found only after the command ran. The CSV says when in **Session added**.
 
 ## How long it's kept
 
@@ -34,7 +35,7 @@ What happened stays as it was recorded: who, which agent and credential, what, w
 To keep a copy longer, download it. Each download is itself recorded.
 
 - **Activity**: in [Activity › Everything](https://passportmcp.com/#cp/activity?tab=every), **Export CSV** downloads what the list shows, the newest 50,000 actions at most. For more, pick a shorter period.
-- **Audit log**: **Export CSV** at [Settings › Audit log](https://passportmcp.com/#cp/settings/audit-log). Enterprise can also stream it to a SIEM: see [SIEM and OTLP export](/enterprise/siem-export).
+- **Audit log**: **Export CSV** at [Settings › Audit log](https://passportmcp.com/#cp/settings/audit-log). It can also stream to a SIEM: see [SIEM and OTLP export](/enterprise/siem-export).
 
 ## Deleting the workspace
 
