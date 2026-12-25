@@ -1,84 +1,20 @@
 ---
-title: "Plans and billing"
-description: "What Free, Pro, and Enterprise include, how seats work, and how to change or cancel."
+title: "Pricing and billing"
+description: "We quote on a demo and set Passport up with you. How people are counted, and how to change or cancel."
 ---
 
-Open in Passport: [Settings › Billing](https://passportmcp.com/#settings/billing)
+We quote a price on a demo and set Passport up with you. [Get a demo](https://passportmcp.com/demo).
 
-Passport has three plans. Every plan includes Passport CLI and Passport's one MCP server URL. Free is for one person. Pro is the team plan, with unlimited people and automations. Enterprise adds company-wide controls for identity and streaming to your SIEM.
+## Who is counted
 
-## Plans
+Everyone who can sign in counts as a person, admin or member. Automations (the agent tokens scripts and CI use) are never counted as people and are never billed.
 
-<CardGroup cols={3}>
-  <Card title="Free" icon="gift">
-    **$0 forever.** For one person. Unlimited apps, agents, and activity, plus 3 automations for scripts and CI.
-  </Card>
-  <Card title="Pro" icon="rocket">
-    **$15 per person per month.** For teams. Everyone gets the same apps and rules in every agent. Unlimited people and
-    automations, teams, the audit log with CSV export, and CSV and JSONL export of activity from the API.
-  </Card>
-  <Card title="Enterprise" icon="building">
-    **$30 per person per month.** Everything in Pro, plus OIDC SSO; SCIM; domain joining; SIEM
-    and OTLP streaming; the public [DPA and SCC terms](https://passportmcp.com/dpa); and annual invoicing. Still self-serve with a card.
-  </Card>
-</CardGroup>
+As people join or leave, Passport updates your subscription and prorates the difference.
 
-## How apps work on each plan
+## Change or cancel
 
-Passport connects GitHub, Railway, Supabase, and Sentry. An admin adds them from [Apps](/member/apps), and everyone in the workspace can use them. If an app needs setup or a higher plan first, Passport says so. No plan limits how many you add.
+Admins do both in [Settings › Billing](https://passportmcp.com/#settings/billing), through the Stripe customer portal.
 
-On every plan, workspace admins can finish technical setup (company API keys, OAuth clients, custom URLs, removing apps). Protection for Passport's own tokens and each person's rules also stay on every plan. Pro adds teams and the audit log. Enterprise adds streaming the audit log to your SIEM.
+After you cancel, everything you pay for works until the period ends. After that, everyone already in the workspace keeps access, paid features pause, and nothing is deleted.
 
-Passport CLI is included on every plan and uses the same rules and record as every other agent.
-
-## How seats are counted
-
-Anyone who can sign in counts as a person (admin or member). Automations (the agent tokens scripts and CI use) are never people and are never billed.
-
-- **Free:** one person and up to 3 automations.
-- **Pro and Enterprise:** unlimited people and automations. Only people are billed.
-
-On paid plans, Passport updates your Stripe subscription as people join or leave and prorates the difference. You do not manage seat quantities by hand.
-
-## At the Free limit
-
-Free is for one person. Inviting your first teammate starts a 30-day Pro trial for the whole team, with no card. After that, a Free workspace adds people only on Pro, and pending invites hold a place.
-
-Passport says so before you hit a limit. **Settings › Billing** shows what you use against Free ("Just you · 4 apps · 2 of 3 automations"), the invite dialog says when Free is full, and adding a script or job shows how many automations are left. At the limit, Passport doesn't add the fourth automation or the next person: it says why, with an **Upgrade to Pro** button that opens Billing.
-
-Upgrade during the trial and billing starts when the trial would have ended. A workspace gets one trial, and a workspace that has paid before doesn't get one.
-
-If a workspace has more people than its plan allows, for example after a trial or a paid plan ends, everyone keeps access and nothing is deleted. Passport only refuses to add more.
-
-<Note>
-  Workspaces created on the earlier Free plan keep Free for up to 5 people, now with unlimited apps and up to 5
-  automations that no longer use a person's place.
-</Note>
-
-## When a plan changes
-
-Changing plans never deletes configuration. Settings that need a higher plan are kept but stop applying until that plan is active again.
-
-- **Enterprise to Pro:** SSO, SCIM, domain joining, and streaming stop applying. People and the workspace's record keep working.
-- **Pro to Free:** the audit log, the API's exports, and managing teams and enrollment keys pause. People, apps, and Activity keep working.
-
-## Upgrade, change, or cancel
-
-<Steps>
-  <Step title="Upgrade">
-    Open [Settings › Billing](https://passportmcp.com/#settings/billing) and upgrade. Stripe Checkout asks for a card.
-  </Step>
-  <Step title="Change plan">
-    Plan changes on an existing subscription go through the Stripe customer portal. Passport edits your one subscription
-    in place and prorates. It never opens a second checkout, so you are not double-billed.
-  </Step>
-  <Step title="Cancel">
-    Cancel anytime from **Billing** in Settings, via the Stripe portal. You keep the paid plan until the period
-    ends, then move to Free. Your data stays until you delete the workspace.
-  </Step>
-</Steps>
-
-<Note>
-  On a deployment explicitly configured with `PASSPORT_BILLING_MODE=self-hosted`, billing is off and Enterprise is
-  enabled for every workspace. See [Self-host](/self-host).
-</Note>
+A [self-hosted](/self-host) Passport has no Billing.

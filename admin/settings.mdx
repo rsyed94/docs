@@ -38,29 +38,29 @@ A notification carries a generic reminder, never the action's arguments or accou
 For admins:
 
 - **Workspace name**.
-- **Joining**: **Copy sign-in link**, and a link to People. On Enterprise, **Who can join**: invite-only, or anyone who verifies an email on your company domains. See [Who can join](/admin/people-and-teams#who-can-join).
-- **Single sign-on and directory** (Enterprise): [single sign-on (OIDC)](/enterprise/sso-oidc) and [SCIM provisioning](/enterprise/scim).
+- **Joining**: **Copy sign-in link**, and a link to People. If your workspace is set up for it, **Who can join**: invite-only, or anyone who verifies an email on your company domains. See [Who can join](/admin/people-and-teams#who-can-join).
+- **Single sign-on and directory**: [single sign-on (OIDC)](/enterprise/sso-oidc) and [SCIM provisioning](/enterprise/scim).
 - **Records and backup**:
   - **Token usage per task** (on by default): Claude Code tasks show their tokens and API-equivalent cost. Only numbers leave the computer. See [token usage](/member/cli-hook#what-it-records).
-  - **Stream to OpenTelemetry** and **Stream to your SIEM** (Enterprise). See [SIEM and OTLP export](/enterprise/siem-export).
-  - **Workspace backup**: the whole workspace as one JSON file. The sign-ins and keys Passport holds are left out: each one says `set`. Addresses you typed are in it, webhook addresses included.
+  - **Stream to OpenTelemetry** and **Stream to your SIEM**. See [SIEM and OTLP export](/enterprise/siem-export).
+  - **Workspace backup**: the whole workspace as one JSON file. The sign-ins and keys Passport holds are left out: each one says `set`. Addresses you typed are in it, webhook addresses included, so store the file as a secret.
 - **Delete workspace**: **Delete workspace…**, then type its name to confirm. See [what deleting erases](/admin/records#deleting-the-workspace).
 
 ## Exports
 
 Activity's own record is **Export CSV** under [Activity › Everything](https://passportmcp.com/#cp/activity?tab=every).
 
-Admins on Pro and Enterprise can also export these from the API. Each download is itself recorded as an admin change.
+If your plan includes it, admins can also export these from the API. Each download is itself recorded as an admin change.
 
 - `GET /export/activity.csv`: the log of app calls and CLI commands, a separate log from what Activity lists, with `member`, `app`, `outcome`, `since`, `until`, and `q` filters.
 - `GET /export/activity.jsonl`: the same log as JSON lines, its newest 5,000, with `member`, `app`, and `outcome` filters.
-- `GET /api/my/activity.csv`: your own calls and commands from the same log, on every plan.
+- `GET /api/my/activity.csv`: your own calls and commands from the same log, for everyone.
 - `GET /export/audit.csv`: the audit log, with the same `since`, `until`, `what`, `q`, and `target` filters as [Settings › Audit log](https://passportmcp.com/#cp/settings/audit-log). `days` limits it to the last N days.
 
 What the record holds and how long it's kept: [Records](/admin/records).
 
-Enterprise can stream the audit log, workspace notices, and security findings to a SIEM or an OpenTelemetry collector. Activity and block alerts aren't streamed. See [SIEM and OTLP export](/enterprise/siem-export).
+Passport can stream the audit log, workspace notices, and security findings to a SIEM or an OpenTelemetry collector. Activity and block alerts aren't streamed. See [SIEM and OTLP export](/enterprise/siem-export).
 
 ## Billing
 
-For admins: one line weighing value against cost, such as "Last 30 days: About 38 hours saved, plus $47 a month · Passport costs $60 a month". The estimate covers 30 days for the whole workspace; hover it for how it was counted. The cost is the plan's list price for the people it bills. Then your plan, people and automation counts, and the trial if one is running. Upgrade through Stripe Checkout, or change plans and cancel through the Stripe customer portal. A self-hosted Passport has no Billing. See [Plans and billing](/billing).
+For admins: what Passport saved in the last 30 days against what it costs (hover it for how it was counted), your plan, and how many people and automations you have. Change or cancel through the Stripe customer portal. A self-hosted Passport has no Billing. See [Pricing and billing](/billing).

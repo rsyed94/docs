@@ -13,7 +13,7 @@ No workspace yet? [Get a demo](https://passportmcp.com/demo), and we set it up w
 
 Open [Apps](https://passportmcp.com/#apps) and choose **Add an app**.
 
-- Pick GitHub, Railway, Supabase, or Sentry. If one needs setup or a higher plan first, Passport says so.
+- Pick GitHub, Railway, Supabase, or Sentry. If one needs setup first, Passport says so.
 - Finish your own sign-in, or the setup step Passport asks for, such as a shared key or an OAuth client. The app's page has **Set up** for that.
 
 See [Apps](/member/apps).
@@ -36,16 +36,15 @@ Open **People** and choose **Invite people**. Paste as many addresses as you lik
 
 Nothing is blocked until you add a Block rule, so start by watching what Passport decides, and add a rule when there's a clear need, such as blocking every Delete in your production repository. Home shows where the guard is on ("Guard on: 3 of 4 computers") and what Passport decided this week.
 
-- To refuse secrets and keys, add a Block rule on what calls carry. Passport's own tokens are refused on every plan.
-- Pro adds teams and the [audit log](/admin/records).
-- Enterprise adds [single sign-on](/enterprise/sso-oidc), [SCIM](/enterprise/scim), and [streaming to your SIEM](/enterprise/siem-export).
+- To refuse secrets and keys, add a Block rule on what calls carry. Passport's own tokens are always refused.
+- If your plan includes them, use the [audit log](/admin/records) and set up [single sign-on](/enterprise/sso-oidc), [SCIM](/enterprise/scim), or [streaming to your SIEM](/enterprise/siem-export).
 
 <CardGroup cols={2}>
   <Card title="Apps" icon="key" href="/member/apps">
     Connect apps and choose which tools agents get.
   </Card>
-  <Card title="Plans and billing" icon="credit-card" href="/billing">
-    Compare Free, Pro, and Enterprise.
+  <Card title="Pricing and billing" icon="credit-card" href="/billing">
+    We quote on a demo and set it up with you.
   </Card>
   <Card title="Get connected" icon="user" href="/quickstart/member">
     Share the everyday setup guide with your team.

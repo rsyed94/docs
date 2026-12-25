@@ -5,7 +5,7 @@ description: "Make your identity provider the source of truth for who is in the 
 
 Open in Passport: [Settings › Workspace](https://passportmcp.com/#settings/workspace)
 
-SCIM 2.0 lets your identity provider manage who belongs to the workspace and which teams they are on. The payoff is lifecycle control: deprovisioning a user in your IdP instantly revokes their access across every agent and every connected account. SCIM is available on the Enterprise plan.
+SCIM 2.0 lets your identity provider manage who belongs to the workspace and which teams they are on. The payoff is lifecycle control: deprovisioning a user in your IdP instantly revokes their access across every agent and every connected account. If your workspace doesn't have it, [ask us](mailto:hello@passportmcp.com).
 
 Passport implements the SCIM 2.0 Users and Groups subset that **Okta** and **Microsoft Entra** drive in practice (walkthroughs below). Other IdPs that speak the same subset, including Google Workspace SCIM agents, may work, but Passport does not ship a Google-specific setup guide or Google-only extensions.
 
@@ -20,7 +20,7 @@ https://<your-passport-host>/scim/v2
 SCIM is off until you generate a bearer token. In Passport, open **Settings › Workspace** and make a SCIM token under **SCIM provisioning**, in **Single sign-on and directory**. The token is shown once, so copy it immediately. Point your IdP at the base URL above and authenticate with that token as an OAuth bearer token.
 
 <Note>
-  Generating the token requires the Enterprise plan. The token is stored as a one-way hash, so it cannot be recovered
+  The token is stored as a one-way hash, so it cannot be recovered
   later. Make a new one to rotate; turn SCIM off to delete it.
 </Note>
 
@@ -55,8 +55,8 @@ Reactivating a user restores their access; they reconnect their own accounts.
 </Warning>
 
 <Note>
-  SCIM runs on Enterprise, which has no seat limit. If the workspace leaves Enterprise, every SCIM request returns a SCIM
-  403 so your IdP records the failure, and nobody is provisioned or deprovisioned until Enterprise is restored.
+  SCIM has no limit on people. If SCIM stops being part of your workspace's plan, every SCIM request returns a SCIM 403
+  so your IdP records the failure, and nobody is provisioned or deprovisioned until it's back.
 </Note>
 
 ## Okta provisioning
