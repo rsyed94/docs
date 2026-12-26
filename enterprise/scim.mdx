@@ -29,9 +29,13 @@ SCIM is off until you generate a bearer token. In Passport, open **Settings › 
 Passport implements the subset of SCIM that Okta and Entra actually drive:
 
 - **Users**: list (with `userName eq` filter), get, create, replace, patch, and delete.
-- **Groups**: list, get, create, and patch membership. Groups map to Passport teams.
+- **Groups**: list (filter by `displayName`, `externalId` or `id`), get, create, replace, patch, and delete. Each group is a Passport team, and a person can be on several.
 
-The `ServiceProviderConfig` advertises: patch supported, filter supported (max 200 results), and bulk, sort, and etag not supported. Group members removed from a group fall back to the "Unassigned" team.
+The `ServiceProviderConfig` advertises: patch supported, filter supported (max 200 results), and bulk, sort, and etag not supported. Adding, removing or replacing a group's people changes that team alone; someone on no team is "Unassigned". A group renamed on either side stays the same team. Deleting a group takes its people off the team and removes it.
+
+If a rule's exception names a team, Passport keeps its name, updates who is on it, and says why in your provider's log: change the exception first. When such a group is deleted, the team stays with nobody on it, so the exception lets nobody through.
+
+A group request Passport can't carry out is refused with a reason, so your provider's log shows it. Details Passport has no place for, such as a group's description, are left out.
 
 ## Deprovisioning behavior
 
