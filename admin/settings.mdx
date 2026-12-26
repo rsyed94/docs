@@ -41,14 +41,14 @@ For admins:
 - **Joining**: **Copy sign-in link**, and a link to People. If your workspace is set up for it, **Who can join**: invite-only, or anyone who verifies an email on your company domains. See [Who can join](/admin/people-and-teams#who-can-join).
 - **Single sign-on and directory**: [single sign-on (OIDC)](/enterprise/sso-oidc) and [SCIM provisioning](/enterprise/scim).
 - **Records and backup**:
-  - **Token usage per task** (on by default): Claude Code tasks show their tokens and API-equivalent cost. Only numbers leave the computer. See [token usage](/member/cli-hook#what-it-records).
+  - **Token usage**: not in use yet. Passport shows no tokens or cost, and the switch changes nothing.
   - **Stream to OpenTelemetry** and **Stream to your SIEM**. See [SIEM and OTLP export](/enterprise/siem-export).
   - **Workspace backup**: the whole workspace as one JSON file. The sign-ins and keys Passport holds are left out: each one says `set`. Addresses you typed are in it, webhook addresses included, so store the file as a secret.
 - **Delete workspace**: **Delete workspace…**, then type its name to confirm. See [what deleting erases](/admin/records#deleting-the-workspace).
 
 ## Exports
 
-Activity's own record is **Export CSV** under [Activity › Everything](https://passportmcp.com/#cp/activity?tab=every).
+Activity's own record is **Export CSV** under [Activity › Actions](https://passportmcp.com/#cp/activity?tab=every).
 
 If your plan includes it, admins can also export these from the API. Each download is itself recorded as an admin change.
 

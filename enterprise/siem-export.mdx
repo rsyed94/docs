@@ -12,13 +12,19 @@ Passport can stream each workspace's audit log, workspace notices (such as a gua
 Both targets are set per workspace with **Stream to your SIEM** and **Stream to OpenTelemetry**, under **Records and backup** in **Settings › Workspace**. Enter one or both:
 
 <CardGroup cols={2}>
-  <Card title="SIEM HTTP endpoint" icon="server">
-    An HTTP intake for a SIEM such as Splunk, Datadog, or Microsoft Sentinel. Passport POSTs a JSON body of the shape `{ "source": "mcp-passport", "events": [ ... ] }`.
+  <Card title="HTTP endpoint" icon="server">
+    An HTTPS address of yours that takes a POST. Passport sends a JSON body of the shape `{ "source": "mcp-passport", "events": [ ... ] }`.
   </Card>
   <Card title="OTLP endpoint" icon="diagram-project">
     An OpenTelemetry collector base URL, or its full logs URL. Passport POSTs OTLP/JSON logs to `<endpoint>/v1/logs` (a URL already ending in `/v1/logs` is used as it is), one log record per event, with a resource attribute `service.name = mcp-passport`.
   </Card>
 </CardGroup>
+
+<Note>
+  Passport sends no key and no sign-in to either endpoint. A SIEM whose intake asks for a key in a header, or for its own
+  body format, can't take these requests directly: send them to a collector or a receiver of yours that accepts them and
+  passes them on.
+</Note>
 
 <Warning>
   Both endpoints are validated when you save them and again every time they fire. In production they must be public
