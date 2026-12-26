@@ -1,38 +1,199 @@
 ---
 title: "SIEM and OTLP export"
-description: "Stream your workspace's audit log, workspace notices, and security findings to your SIEM over HTTP, or to an OpenTelemetry collector."
+description: "Stream what your agents do, your audit log and security findings to your SIEM over HTTP, or to an OpenTelemetry collector."
 ---
 
-Open in Passport: [Settings › Workspace](https://passportmcp.com/#settings/workspace)
+Open in Passport: [Settings › Workspace](https://passportmcp.com/#cp/settings/workspace)
 
-Passport can stream each workspace's audit log, workspace notices (such as a guard turned off or an app's tools changing), and security findings to your own SIEM and to an OpenTelemetry collector. Activity, what agents did, and block alerts aren't streamed: to keep Activity longer than 90 days, download it, as [Records](/admin/records) says. Each workspace reads its own targets, so a tenant's events only ever go to that tenant's endpoints. If your workspace doesn't have it, [ask us](mailto:hello@passportmcp.com).
+Passport can stream to your own SIEM and to an OpenTelemetry collector as things happen:
 
-## Configure the targets
+- the audit log, workspace notices (such as a guard turned off or an app's tools changing) and security findings, once you save an address;
+- **what agents do**, once you choose it for that address. It's off until you do.
 
-Both targets are set per workspace with **Stream to your SIEM** and **Stream to OpenTelemetry**, under **Records and backup** in **Settings › Workspace**. Enter one or both:
+Block alerts aren't streamed. Each workspace reads its own addresses, so its events only ever go there. If your workspace doesn't have this, [ask us](mailto:hello@passportmcp.com).
 
-<CardGroup cols={2}>
-  <Card title="HTTP endpoint" icon="server">
-    An HTTPS address of yours that takes a POST. Passport sends a JSON body of the shape `{ "source": "mcp-passport", "events": [ ... ] }`.
-  </Card>
-  <Card title="OTLP endpoint" icon="diagram-project">
-    An OpenTelemetry collector base URL, or its full logs URL. Passport POSTs OTLP/JSON logs to `<endpoint>/v1/logs` (a URL already ending in `/v1/logs` is used as it is), one log record per event, with a resource attribute `service.name = mcp-passport`.
-  </Card>
-</CardGroup>
+## Set it up
+
+Under **Records and backup** in **Settings › Workspace**, use **Stream to your SIEM**, **Stream to OpenTelemetry**, or both.
+
+1. Enter the address, and for a SIEM its **Format**.
+2. Enter the **Key** if it asks for one.
+3. Choose **What agents do**: **Don't send**, **Only risks and blocks** (what [Activity › Risk](https://passportmcp.com/#cp/activity?tab=flagged) shows), or **Everything**.
+4. Save, then **Send a test**. It says what your receiver answered.
+
+| Receiver | Format | Address | How the key is sent |
+| --- | --- | --- | --- |
+| Splunk HTTP Event Collector | Splunk | `https://<host>:8088/services/collector/event` | `Authorization: Splunk <key>` |
+| Datadog logs | Datadog | `https://http-intake.logs.<site>/api/v2/logs` | `DD-API-KEY: <key>` |
+| Your own receiver | Passport's JSON | Any HTTPS address that takes a POST | `Authorization: <key>`, or a header you name |
+| OpenTelemetry collector | OTLP/JSON logs | Its base address, or its `/v1/logs` address | `Authorization: <key>`, or a header you name |
+
+For your own receiver or a collector, enter the whole value, such as `Bearer` and your token. For Splunk and Datadog, enter the token alone.
 
 <Note>
-  Passport sends no key and no sign-in to either endpoint. A SIEM whose intake asks for a key in a header, or for its own
-  body format, can't take these requests directly: send them to a collector or a receiver of yours that accepts them and
-  passes them on.
+  The Splunk, Datadog and OpenTelemetry formats are checked against their documentation, not yet against a live account
+  of each. Microsoft Sentinel doesn't take any of them directly: send to an OpenTelemetry collector that passes them on.
 </Note>
+
+The key is encrypted, never shown again, and never in a log or the audit log, which says only that it changed and who changed it. Changing the address asks for the key again. Passport follows no redirect, so enter the final address.
 
 <Warning>
   Both endpoints are validated when you save them and again every time they fire. In production they must be public
-  HTTPS endpoints. Passport resolves the host and refuses private, loopback, link-local, and cloud-metadata addresses,
-  and re-checks across any redirect it follows.
+  HTTPS endpoints. Passport resolves the host and refuses private, loopback, link-local, and cloud-metadata addresses.
 </Warning>
 
-## Delivery behavior
+## What agents do
+
+One record for each decision about an agent's action, in the words Activity uses. Never the command, its arguments, a prompt, an output or a secret.
+
+| Field | What it says |
+| --- | --- |
+| `id`, `revision` | The action, and which version of it this is |
+| `time` | When, in UTC |
+| `person`, `personId`, `agent`, `computer`, `session` | Who, which agent, on which computer, in which session |
+| `app`, `action`, `resource`, `environment`, `impact` | What it was, and what it touched |
+| `decision` | `allowed`, `blocked`, `monitored` (a policy on Monitor matched), `excepted`, `result_withheld` or `not_decided` |
+| `policy`, `policyId` | The policy that decided |
+| `risks` | What Activity › Risk flags it as |
+| `result`, `outcome`, `confirmed` | How it ended, and whether the app confirmed it |
+| `answer` | Once an admin answers a block: `kept_blocked` or `exception_added` |
+| `couldHave` | For a command Passport couldn't read, the most it could have done |
+| `interface` | How the agent made it, such as `CLI` or `MCP` |
+| `personEmail` | Only with **Include work email** |
+| `link` | The action in Passport |
+
+The person's work email is left out unless you check **Include work email** for that receiver. Without it, a name or a target that holds an email address is sent without the address.
+
+**An action is sent again when more is known of it**: its result, the app's confirmation, or an answer to its block. It keeps its `id` and gets a higher `revision`, so keep the highest. With **Only risks and blocks**, an action that turns out to be a risk later is sent then, and a block that ran after all is sent once more. A later rename of a person, computer or resource isn't sent.
+
+**Passport's JSON**
+
+```json
+{
+  "source": "mcp-passport",
+  "events": [
+    {
+      "type": "agent.action",
+      "ts": 1798470252000,
+      "id": "cpe_8f2c41",
+      "revision": 1798470252913000,
+      "time": "2026-12-28T15:04:12.000Z",
+      "app": "GitHub",
+      "action": "Add or change a collaborator",
+      "resource": "northwind/payments-api",
+      "environment": "Production",
+      "impact": "Changes access · Contacts people",
+      "risks": ["Access widened"],
+      "person": "Sam Rivera",
+      "personId": "mem_sam",
+      "agent": "Claude Code",
+      "computer": "sam-macbook",
+      "decision": "blocked",
+      "policy": "Block adding or changing a collaborator · GitHub › northwind/payments-api",
+      "policyId": "rul_41",
+      "result": "Blocked",
+      "outcome": "blocked",
+      "confirmed": false,
+      "interface": "CLI",
+      "session": "ses_19c0",
+      "couldHave": "",
+      "link": "https://passportmcp.com/#cp/activity?event=cpe_8f2c41"
+    }
+  ]
+}
+```
+
+**Splunk**
+
+```json
+{
+  "time": 1798470252,
+  "host": "sam-macbook",
+  "source": "passport",
+  "sourcetype": "passport:agent",
+  "event": {
+    "type": "agent.action",
+    "id": "cpe_8f2c41",
+    "revision": 1798470252913000,
+    "decision": "blocked",
+    "...": "the same fields as in Passport's JSON"
+  }
+}
+```
+
+**Datadog**
+
+```json
+[
+  {
+    "ddsource": "passport",
+    "service": "passport",
+    "hostname": "sam-macbook",
+    "date": 1798470252000,
+    "status": "warn",
+    "message": "Claude Code, Sam Rivera: Add or change a collaborator on northwind/payments-api (GitHub). Blocked.",
+    "evt": { "name": "agent.action", "outcome": "blocked" },
+    "usr": { "id": "mem_sam", "name": "Sam Rivera" },
+    "passport": {
+      "id": "cpe_8f2c41",
+      "revision": 1798470252913000,
+      "...": "the same fields as in Passport's JSON"
+    }
+  }
+]
+```
+
+**OpenTelemetry**
+
+```json
+{
+  "resourceLogs": [
+    {
+      "resource": {
+        "attributes": [{ "key": "service.name", "value": { "stringValue": "mcp-passport" } }]
+      },
+      "scopeLogs": [
+        {
+          "logRecords": [
+            {
+              "timeUnixNano": "1798470252000000000",
+              "observedTimeUnixNano": "1798470255000000000",
+              "severityNumber": 13,
+              "severityText": "WARN",
+              "eventName": "agent.action",
+              "body": {
+                "stringValue": "Claude Code, Sam Rivera: Add or change a collaborator on northwind/payments-api (GitHub). Blocked."
+              },
+              "attributes": [
+                { "key": "host.name", "value": { "stringValue": "sam-macbook" } },
+                { "key": "user.id", "value": { "stringValue": "mem_sam" } },
+                { "key": "user.name", "value": { "stringValue": "Sam Rivera" } },
+                { "key": "id", "value": { "stringValue": "cpe_8f2c41" } },
+                { "key": "decision", "value": { "stringValue": "blocked" } },
+                { "key": "...", "value": { "stringValue": "the same fields as in Passport's JSON" } }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+### If your receiver is down
+
+Deciding never waits for it. Passport keeps what is waiting, tries again after a second and then less often, up to once an hour, and catches up oldest first. The setting says since when it isn't reached and how many wait. After 30 days an action is given up on, and so is one your receiver refuses by itself while it takes the others (400, 413 or 422). The setting counts both.
+
+A record can arrive twice: the same `id` and `revision` is the same record. A request sent again unchanged has the same `idempotency-key` header.
+
+Datadog refuses logs dated more than 18 hours ago, so an older one is dated when it arrives, and its `time` says when it happened.
+
+### What your receiver keeps
+
+Records already sent stay with your receiver, under its own retention: when someone leaves, is removed, or the workspace is deleted, delete them there. Turning this off sends nothing more and drops what was waiting. To keep Activity itself for longer than 90 days, see [Records](/admin/records).
+
+## How the audit log and findings are delivered
 
 Export is durable and causal, tuned so a slow or down endpoint never affects the gateway hot path.
 
