@@ -33,7 +33,7 @@ Every outbound URL is checked before it is dialed, and the check is stricter in 
   </Step>
 </Steps>
 
-This single guarded path covers MCP endpoint dials, OIDC discovery, JWKS, token and userinfo fetches, MCP OAuth discovery and registration, the alert webhook, and SIEM and OTLP export.
+This single guarded path covers MCP endpoint dials, OIDC discovery, JWKS, token and userinfo fetches, MCP OAuth discovery and registration, the alert webhook, and SIEM and OTLP export. SIEM and OTLP export follow no redirect at all.
 
 <Note>
   On a self-hosted appliance (any non-production run), Passport trusts the operator's own network, so loopback and

@@ -41,7 +41,7 @@ For admins:
 - **Joining**: **Copy sign-in link**, and a link to People. If your workspace is set up for it, **Who can join**: invite-only, or anyone who verifies an email on your company domains. See [Who can join](/admin/people-and-teams#who-can-join).
 - **Single sign-on and directory**: [single sign-on (OIDC)](/enterprise/sso-oidc) and [SCIM provisioning](/enterprise/scim).
 - **Records and backup**:
-  - **Token usage**: not in use yet. Passport shows no tokens or cost, and the switch changes nothing.
+  - **Token counts** (off): keeps how many tokens each session used, by model, and shows admins about what they cost at list prices on the session's page. No version of the Passport CLI sends them yet, so it shows nothing for now. Turning it off deletes the numbers.
   - **Stream to OpenTelemetry** and **Stream to your SIEM**. See [SIEM and OTLP export](/enterprise/siem-export).
   - **Workspace backup**: the whole workspace as one JSON file. The sign-ins and keys Passport holds are left out: each one says `set`. Addresses you typed are in it, webhook addresses included, so store the file as a secret.
 - **Delete workspace**: **Delete workspace…**, then type its name to confirm. See [what deleting erases](/admin/records#deleting-the-workspace).
@@ -59,7 +59,7 @@ If your plan includes it, admins can also export these from the API. Each downlo
 
 What the record holds and how long it's kept: [Records](/admin/records).
 
-Passport can stream the audit log, workspace notices, and security findings to a SIEM or an OpenTelemetry collector. Activity and block alerts aren't streamed. See [SIEM and OTLP export](/enterprise/siem-export).
+Passport can stream the audit log, workspace notices, security findings and, once you choose it, what agents do to a SIEM or an OpenTelemetry collector. Block alerts aren't streamed. See [SIEM and OTLP export](/enterprise/siem-export).
 
 ## Billing
 
